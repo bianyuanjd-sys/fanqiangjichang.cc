@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /brands/template-preview/
+Disallow: /404
+Disallow: /404.html
 
 Sitemap: https://fanqiangjichang.cc/sitemap-index.xml

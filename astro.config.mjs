@@ -9,7 +9,11 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !page.includes('/brands/template-preview/'),
+      filter: (page) =>
+        !page.includes('/brands/template-preview/') &&
+        !page.endsWith('/404/') &&
+        !page.endsWith('/404.html'),
+      lastmod: new Date('2026-12-07T00:00:00+08:00'),
     }),
   ],
   markdown: {
