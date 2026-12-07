@@ -1,0 +1,48 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+---
+
+<ArticleLayout
+  title="全站搜索：机场品牌、套餐价格、客户端教程、线路百科与 FAQ"
+  subtitle="基于 Pagefind 静态全文索引，即时检索墙外机场全站 12 家机场品牌档案、选购专题、客户端教程与 80 条 FAQ。"
+  description="基于 Pagefind 静态全文索引，即时搜索墙外机场（QIANGWAI AIRPORT）全站内容。"
+  category="站内检索"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '全站搜索' }]}
+>
+  <div id="pagefind-search" style="margin:12px 0 18px;"></div>
+
+  <div class="pill-row">
+    <span class="pill-chip">热门检索：</span>
+    <a href="/search/?q=边缘节点" class="pill-chip">边缘节点</a>
+    <a href="/search/?q=极连云" class="pill-chip">极连云</a>
+    <a href="/search/?q=光年梯" class="pill-chip">光年梯</a>
+    <a href="/search/?q=Clash" class="pill-chip">Clash</a>
+    <a href="/search/?q=Shadowrocket" class="pill-chip">Shadowrocket</a>
+    <a href="/search/?q=流量倍率" class="pill-chip">流量倍率</a>
+  </div>
+</ArticleLayout>
+
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+<script is:inline src="/pagefind/pagefind-ui.js"></script>
+<script is:inline>
+  window.addEventListener('DOMContentLoaded', () => {
+    const el = document.getElementById('pagefind-search');
+    if (!el) return;
+    if (typeof window.PagefindUI === 'function') {
+      const ui = new window.PagefindUI({
+        element: '#pagefind-search',
+        showSubResults: true,
+        showImages: false,
+        translations: {
+          placeholder: '搜索品牌（边缘节点/极连云/光年梯）、套餐、Clash/小火箭教程或 FAQ...',
+          zero_results: '未找到与“[SEARCH_TERM]”相关的页面',
+          many_results: '共找到 [COUNT] 条与“[SEARCH_TERM]”相关的结果',
+          one_result: '找到 1 条与“[SEARCH_TERM]”相关的结果',
+          clear_search: '清空',
+        },
+      });
+      const q = new URLSearchParams(window.location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    }
+  });
+</script>

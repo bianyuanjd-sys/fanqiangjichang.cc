@@ -1,0 +1,177 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import BrandPlanTable from '@components/BrandPlanTable.astro';
+import PaymentChecklist from '@components/PaymentChecklist.astro';
+import RiskDisclosure from '@components/RiskDisclosure.astro';
+import { publishedBrands } from '@data/brands';
+import {
+  formatMissing,
+  getLowestExplicitMonthlyPrice,
+  getTransparencyScore,
+  VERIFICATION_LABELS,
+  type BrandRecord,
+} from '@data/brands/schema';
+
+export function getStaticPaths() {
+  return publishedBrands.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+const lowestMonthly = getLowestExplicitMonthlyPrice(brand);
+const score = getTransparencyScore(brand);
+const related = publishedBrands
+  .filter((b) => b.slug !== brand.slug)
+  .slice(0, 4)
+  .map((b) => ({
+    title: `${b.name}评测与套餐档案（展示位 #${b.displayOrder}）`,
+    href: `/brands/${b.slug}/`,
+    category: '相关品牌对比',
+  }));
+
+const tocItems = [
+  { depth: 2, slug: 'overview', text: '品牌概况与官方入口' },
+  { depth: 2, slug: 'plans', text: '独立套餐与价格表' },
+  { depth: 2, slug: 'network', text: '流量倍率、节点与线路资料' },
+  { depth: 2, slug: 'clients', text: '协议、客户端与设备限制' },
+  { depth: 2, slug: 'compat', text: 'AI、流媒体与退款政策' },
+  { depth: 2, slug: 'pros-cons', text: '优势、局限与适用人群' },
+  { depth: 2, slug: 'conclusion', text: '深度评测结论' },
+  { depth: 2, slug: 'payment-checklist', text: '付款前核对清单' },
+  { depth: 2, slug: 'disclosure-section', text: '商业披露与风险提示' },
+];
+---
+
+<ArticleLayout
+  title={`${brand.name}评测与套餐价格（${brand.englishName}）：线路资料、协议兼容与购买注意事项`}
+  subtitle={brand.brandPositioning}
+  description={brand.description}
+  category="品牌深度评测"
+  tags={[brand.name, brand.englishName, `展示位 #${brand.displayOrder}`, VERIFICATION_LABELS[brand.verificationStatus]]}
+  pubDate="2026-12-06"
+  updatedDate={brand.lastVerified}
+  readingTime="8 分钟"
+  breadcrumbs={[
+    { label: '首页', href: '/' },
+    { label: '品牌评测', href: '/brands/' },
+    { label: brand.name },
+  ]}
+  headings={tocItems}
+  faqs={brand.faqs}
+  sources={brand.dataSources.map((s) => ({ label: `${s.label}（核验：${s.checkedAt}）`, url: s.url }))}
+  related={related}
+>
+  <section id="overview">
+    <h2 class="no-top-rule">一、品牌概况与官方入口</h2>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+      {brand.logo && (
+        <img src={brand.logo} alt={`${brand.name} Logo`} width="44" height="44" style="border-radius:10px;border:1px solid var(--vp-c-divider);object-fit:cover;" />
+      )}
+      <div class="pill-row" style="margin:0;">
+        {brand.promotionUrl && (
+          <a
+            href={brand.promotionUrl}
+            target="_blank"
+            rel="noopener noreferrer nofollow sponsored"
+            class="pill-chip pill-chip-primary"
+          >
+            前往 {brand.name} 官方推广注册 ↗
+          </a>
+        )}
+        <span class="pill-chip">展示顺序：#{brand.displayOrder}</span>
+        <span class="pill-chip">状态：{VERIFICATION_LABELS[brand.verificationStatus]}</span>
+        <span class="pill-chip">资料透明度：{score}/100</span>
+        <span class="pill-chip">最低明确月付：{lowestMonthly !== null ? `¥${lowestMonthly}/月` : '以官网为准'}</span>
+        {brand.promoCode && <span class="pill-chip">优惠码：<code>{brand.promoCode}</code></span>}
+      </div>
+    </div>
+    <p>{brand.description}</p>
+  </section>
+
+  <section id="plans">
+    <h2>二、独立套餐与价格表（静态分列）</h2>
+    <p style="font-size:14.5px;color:var(--vp-c-text-2);">
+      严格按 月付 → 季付 → 半年付 → 年付 → 一次性 分列呈现，不使用智能推荐；{brand.promoCode ? `结算时可使用优惠码 ${brand.promoCode}（${brand.promoNote}）。` : '最终实付金额以官网实时订单页为准。'}
+    </p>
+    <BrandPlanTable brand={brand} />
+  </section>
+
+  <section id="network">
+    <h2>三、流量倍率、节点地区与线路资料</h2>
+    <div class="vp-table-wrap">
+      <table class="vp-table">
+        <tbody>
+          <tr><th style="width:160px;">流量倍率规则</th><td>{formatMissing(brand.trafficMultiplier)}</td></tr>
+          <tr><th>节点覆盖地区</th><td>{brand.nodeRegions.join('、')}</td></tr>
+          <tr><th>线路架构类型</th><td>{formatMissing(brand.routeInformation.type)}</td></tr>
+          <tr><th>线路核验说明</th><td>{brand.routeInformation.detail}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="clients">
+    <h2>四、协议支持、客户端兼容与设备限制</h2>
+    <div class="vp-table-wrap">
+      <table class="vp-table">
+        <tbody>
+          <tr><th style="width:160px;">支持代理协议</th><td>{brand.protocols.join(' / ')}</td></tr>
+          <tr><th>主流客户端兼容</th><td>{brand.clientCompatibility.join('、')}</td></tr>
+          <tr><th>支持操作系统</th><td>{brand.supportedDevices.join(' / ')}</td></tr>
+          <tr><th>同时在线设备限制</th><td>{formatMissing(brand.deviceLimit)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="compat">
+    <h2>五、AI 应用、流媒体兼容性与退款政策</h2>
+    <div class="vp-table-wrap">
+      <table class="vp-table">
+        <tbody>
+          <tr><th style="width:160px;">AI 应用兼容性</th><td>{formatMissing(brand.aiCompatibility)}</td></tr>
+          <tr><th>流媒体兼容性</th><td>{formatMissing(brand.streamingCompatibility)}</td></tr>
+          <tr><th>退款与售后政策</th><td>{formatMissing(brand.refundPolicy)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="pros-cons">
+    <h2>六、优势分析、局限分析与适用人群</h2>
+    <h3>可核验优势</h3>
+    <ul>{brand.advantages.map((a) => <li>{a}</li>)}</ul>
+    <h3>局限与需留意之处</h3>
+    <ul>{brand.limitations.map((l) => <li>{l}</li>)}</ul>
+    <h3>适用人群与购买建议</h3>
+    <ul>{brand.suitableUsers.map((u) => <li>{u}</li>)}</ul>
+  </section>
+
+  <section id="conclusion">
+    <h2>七、深度评测结论</h2>
+    <blockquote>
+      <p>{brand.reviewConclusion}</p>
+    </blockquote>
+    {brand.promotionUrl && (
+      <p>
+        <a
+          href={brand.promotionUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow sponsored"
+          class="vp-btn vp-btn-primary"
+        >
+          前往 {brand.name} 官方注册页核对实时套餐 ↗
+        </a>
+      </p>
+    )}
+  </section>
+
+  <PaymentChecklist />
+  <RiskDisclosure />
+</ArticleLayout>

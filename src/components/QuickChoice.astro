@@ -1,0 +1,291 @@
+---
+import { getPublishedBrandsSortedByDisplay } from '@data/brands';
+
+const brands = getPublishedBrandsSortedByDisplay();
+
+const filterPayload = brands.map((b) => ({
+  order: b.displayOrder,
+  name: b.name,
+  slug: b.slug,
+  promotionUrl: b.promotionUrl,
+  categories: b.rankingCategories,
+  clients: b.clientCompatibility,
+  devices: b.supportedDevices,
+  priceSummary: b.price.summary,
+  routeType: b.routeInformation.type,
+}));
+---
+
+<section class="qc-block" id="quick-choice">
+  <h2>先按使用方式选（快速选择）</h2>
+  <p class="qc-intro">
+    不建议直接买年付或“永久套餐”。请先按你的实际使用方式定位方向，再对照下方汇总表与付款前核对清单做月付试错：
+  </p>
+
+  <ul class="qc-scenarios">
+    <li>
+      <strong>低预算月付：</strong>
+      预算敏感、希望先用最低月付成本验证本地宽带体验 →
+      <a href="/ranking/cheap/">查看便宜机场榜</a> · <a href="/ranking/monthly/">查看月付机场榜</a>
+    </li>
+    <li>
+      <strong>偶尔使用 / 轻度查资料：</strong>
+      月均流量低于 25GB、不想每月清零浪费 →
+      <a href="/plans/#oneTime">对比一次性流量包</a> · <a href="/guides/traffic-multiplier-and-billing-guide/">看懂流量倍率</a>
+    </li>
+    <li>
+      <strong>大流量需求 / 日常办公影音：</strong>
+      看重单 GB 真实成本与多端稳定同步 →
+      <a href="/ranking/value/">查看性价比机场榜</a> · <a href="#airport-comparison">跳到快速对比表</a>
+    </li>
+    <li>
+      <strong>在意晚高峰（20:00–23:00）稳定性：</strong>
+      远程办公、开发者、AI 高频交互与 4K 流媒体 →
+      <a href="/ranking/stable/">查看稳定机场榜</a> · <a href="/ranking/dedicated/">查看专线机场榜</a>
+    </li>
+    <li>
+      <strong>特定客户端需求（iOS / Windows / macOS / 软路由）：</strong>
+      下单前务必确认订阅格式与内核兼容 →
+      <a href="/knowledge/shadowrocket-ios-guide/">iOS 小火箭教程</a> · <a href="/knowledge/clash-verge-rev-guide/">Clash Verge Rev 教程</a> · <a href="/knowledge/sing-box-mihomo-core-guide/">sing-box 指南</a>
+    </li>
+  </ul>
+
+  <!-- 快捷锚点导航（参考 ermao.net 单行 · 分隔跳转栏） -->
+  <p class="anchor-jump-bar" aria-label="快捷锚点导航">
+    <strong>本页直达：</strong>
+    <a href="#airport-directory">机场汇总表</a> ·
+    <a href="#payment-checklist">付款前核对</a> ·
+    <a href="#trial-discount">优惠与试用</a> ·
+    <a href="#ios-guide-box">iOS 订阅说明</a> ·
+    <a href="#review-methodology">测试方法</a> ·
+    <a href="#disclosure-section">推广披露</a> ·
+    <a href="#risk-warning">风险说明</a>
+  </p>
+
+  <!-- 交互工具条：真实数据库即时筛选 -->
+  <div class="qc-tool-bar">
+    <button type="button" class="vp-btn" id="toggleQcFilterBtn" aria-expanded="false" aria-controls="qcFilterDrawer">
+      筛选与对比已收录品牌（{brands.length} 家）
+    </button>
+    <a href="/plans/" class="vp-btn">按周期查看套餐价格表</a>
+    <a href="/knowledge/client-troubleshooting-guide/" class="vp-btn">连接排错向导</a>
+  </div>
+
+  <div class="qc-filter-drawer" id="qcFilterDrawer" hidden>
+    <div class="qc-filter-grid">
+      <div>
+        <label for="qcSceneSel" class="qc-label">使用场景</label>
+        <select id="qcSceneSel" class="vp-select">
+          <option value="all">全部场景（12 家）</option>
+          <option value="stable">在意晚高峰 / 稳定</option>
+          <option value="cheap">低预算入门</option>
+          <option value="value">大流量 / 性价比</option>
+          <option value="monthly">支持月付试错</option>
+          <option value="dedicated">关注专线方向</option>
+        </select>
+      </div>
+      <div>
+        <label for="qcDeviceSel" class="qc-label">使用设备</label>
+        <select id="qcDeviceSel" class="vp-select">
+          <option value="all">全部设备</option>
+          <option value="Windows">Windows</option>
+          <option value="macOS">macOS</option>
+          <option value="iOS">iOS / iPadOS</option>
+          <option value="Android">Android</option>
+        </select>
+      </div>
+      <div>
+        <label for="qcClientSel" class="qc-label">目标客户端</label>
+        <select id="qcClientSel" class="vp-select">
+          <option value="all">全部客户端</option>
+          <option value="Clash Verge Rev">Clash Verge Rev / Mihomo</option>
+          <option value="Shadowrocket">Shadowrocket（小火箭）</option>
+          <option value="sing-box">sing-box</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="qc-filter-status">
+      <span id="qcMatchSummary" class="tabular">当前命中：{brands.length} / {brands.length} 家</span>
+      <button type="button" class="vp-btn vp-btn-sm" id="qcResetFilterBtn">重置筛选</button>
+    </div>
+
+    <div id="qcFilterResults" class="qc-result-list"></div>
+  </div>
+</section>
+
+<script id="qcBrandsJson" type="application/json" set:html={JSON.stringify(filterPayload)} />
+
+<script>
+  interface QcBrand {
+    order: number;
+    name: string;
+    slug: string;
+    promotionUrl: string;
+    categories: string[];
+    clients: string[];
+    devices: string[];
+    priceSummary: string;
+    routeType: string;
+  }
+
+  const toggleBtn = document.getElementById('toggleQcFilterBtn');
+  const drawer = document.getElementById('qcFilterDrawer');
+  const dataEl = document.getElementById('qcBrandsJson');
+  const resultsEl = document.getElementById('qcFilterResults');
+  const summaryEl = document.getElementById('qcMatchSummary');
+  const resetBtn = document.getElementById('qcResetFilterBtn');
+  const sceneSel = document.getElementById('qcSceneSel') as HTMLSelectElement | null;
+  const deviceSel = document.getElementById('qcDeviceSel') as HTMLSelectElement | null;
+  const clientSel = document.getElementById('qcClientSel') as HTMLSelectElement | null;
+
+  const brands: QcBrand[] = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+
+  function esc(s: string) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderResults() {
+    if (!resultsEl || !summaryEl) return;
+    const scene = sceneSel?.value || 'all';
+    const device = deviceSel?.value || 'all';
+    const client = clientSel?.value || 'all';
+
+    const matched = brands.filter((b) => {
+      if (scene !== 'all' && !b.categories.includes(scene)) return false;
+      if (device !== 'all' && !b.devices.includes(device)) return false;
+      if (client !== 'all' && !b.clients.includes(client)) return false;
+      return true;
+    });
+
+    summaryEl.textContent = `当前命中：${matched.length} / ${brands.length} 家（按展示顺序排列）`;
+
+    if (matched.length === 0) {
+      resultsEl.innerHTML = `<p style="margin:8px 0 0;font-size:13.5px;color:var(--vp-c-text-2);">暂无完全匹配的品牌，请放宽筛选条件。</p>`;
+      return;
+    }
+
+    resultsEl.innerHTML = matched
+      .map(
+        (b) => `
+        <div class="qc-res-row">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span class="rank-circle">${b.order}</span>
+            <strong>${esc(b.name)}</strong>
+            <span class="vp-pending">${esc(b.routeType)}</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <a href="#brand-${esc(b.slug)}" class="pill-chip">跳到本页评测</a>
+            <a href="/brands/${esc(b.slug)}/" class="pill-chip">独立档案</a>
+            ${
+              b.promotionUrl
+                ? `<a href="${esc(b.promotionUrl)}" target="_blank" rel="noopener noreferrer nofollow sponsored" class="pill-chip pill-chip-primary">官网注册 ↗</a>`
+                : ''
+            }
+          </div>
+        </div>`
+      )
+      .join('');
+  }
+
+  toggleBtn?.addEventListener('click', () => {
+    if (!drawer) return;
+    const isHidden = drawer.hasAttribute('hidden');
+    if (isHidden) {
+      drawer.removeAttribute('hidden');
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      renderResults();
+    } else {
+      drawer.setAttribute('hidden', '');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  [sceneSel, deviceSel, clientSel].forEach((sel) => sel?.addEventListener('change', renderResults));
+  resetBtn?.addEventListener('click', () => {
+    if (sceneSel) sceneSel.value = 'all';
+    if (deviceSel) deviceSel.value = 'all';
+    if (clientSel) clientSel.value = 'all';
+    renderResults();
+  });
+</script>
+
+<style>
+  .qc-intro {
+    font-size: 15px;
+    color: var(--vp-c-text-2);
+  }
+  .qc-scenarios {
+    margin: 10px 0 14px;
+    padding-left: 1.35rem;
+  }
+  .qc-scenarios li {
+    margin-bottom: 6px;
+    font-size: 15px;
+  }
+  .anchor-jump-bar {
+    font-size: 14px;
+    line-height: 28px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: var(--vp-c-bg-soft);
+    border: 1px solid var(--vp-c-divider);
+    margin: 12px 0 14px;
+  }
+  .qc-tool-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 14px 0;
+  }
+  .qc-filter-drawer {
+    margin-top: 12px;
+    padding: 14px;
+    border: 1px solid var(--vp-c-border);
+    border-radius: 10px;
+    background-color: var(--vp-c-bg-soft);
+  }
+  .qc-filter-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .qc-filter-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .qc-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--vp-c-text-2);
+    margin-bottom: 4px;
+  }
+  .qc-filter-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 12px 0 8px;
+    font-size: 13px;
+    color: var(--vp-c-text-2);
+  }
+  .qc-result-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .qc-result-list :global(.qc-res-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background-color: var(--vp-c-bg);
+    border: 1px solid var(--vp-c-divider);
+    font-size: 14px;
+  }
+</style>

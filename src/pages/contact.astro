@@ -1,0 +1,25 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+---
+
+<ArticleLayout
+  title="联系我们与信息纠错"
+  description="墙外机场（QIANGWAI AIRPORT）品牌信息纠错、条款变更反馈与合规联系说明。"
+  category="联系与纠错"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '联系我们' }]}
+>
+  <div class="vp-notice vp-notice-warning">
+    <div class="vp-notice-title">联系方式配置状态</div>
+    <p style="margin:0;">
+      官方联系邮箱与纠错表单目前处于<strong>待配置状态</strong>（正式部署上线后将在本页公示唯一核验邮箱）。本站不虚构无效联系地址。
+    </p>
+  </div>
+
+  <h2>我们受理以下反馈类型</h2>
+  <ul>
+    <li><strong>品牌价格与套餐纠错</strong>：若已收录品牌调整了明确月付价、流量额度、流量倍率或退款条款，请附上变动日期与公开页面依据。</li>
+    <li><strong>运营状态变更通报</strong>：如发现服务商域名更换、停止新购或长期无法连接，欢迎提供核查线索。</li>
+    <li><strong>技术文档与教程修订</strong>：客户端版本迭代导致的配置步骤更新。</li>
+    <li><strong>版权与合规通知</strong>：如认为本站内容涉及权益争议，请提供权属证明与具体 URL。</li>
+  </ul>
+</ArticleLayout>

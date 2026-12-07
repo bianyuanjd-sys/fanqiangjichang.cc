@@ -1,0 +1,58 @@
+---
+export interface FaqItemProps {
+  question: string;
+  answer: string;
+  relatedHref?: string;
+  relatedLabel?: string;
+}
+
+interface Props {
+  title?: string;
+  items: FaqItemProps[];
+  moreHref?: string;
+  moreLabel?: string;
+}
+
+const {
+  title = '常见问题（FAQ）',
+  items,
+  moreHref,
+  moreLabel = '查看完整 80 条 FAQ 中心 →',
+} = Astro.props;
+---
+
+<section id="faq-section">
+  <div class="faq-sec-head">
+    <h2 style="margin:0;padding:0;border:none;">{title}</h2>
+    {moreHref && <a href={moreHref} class="vp-btn vp-btn-sm">{moreLabel}</a>}
+  </div>
+
+  <div class="faq-list">
+    {items.map((item) => (
+      <details class="faq-item">
+        <summary>{item.question}</summary>
+        <div class="faq-body">
+          <p style="margin:0 0 6px;">{item.answer}</p>
+          {item.relatedHref && item.relatedLabel && (
+            <a href={item.relatedHref} style="font-size:13.5px;font-weight:600;">
+              延伸阅读：{item.relatedLabel} →
+            </a>
+          )}
+        </div>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .faq-sec-head {
+    margin: 38px 0 14px;
+    padding-top: 24px;
+    border-top: 1px solid var(--vp-c-divider);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+</style>

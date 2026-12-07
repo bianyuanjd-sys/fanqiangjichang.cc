@@ -1,0 +1,180 @@
+---
+import {
+  BILLING_PERIOD_LABELS,
+  formatMissing,
+  getLowestExplicitMonthlyPrice,
+  type BrandRecord,
+} from '@data/brands/schema';
+
+interface Props {
+  brands: BrandRecord[];
+  tableId?: string;
+}
+
+const { brands, tableId = 'brandCompareTable' } = Astro.props;
+---
+
+<div class="compare-controls">
+  <div class="compare-note">
+    注：最低月付价仅统计明确月付档位，<strong>严禁将年付折算月均价冒充月付价</strong>；未公开或未核验字段明确标注「待核实 / 未公开」。
+  </div>
+  {
+    brands.length > 1 && (
+      <div class="sort-bar">
+        <span class="sort-label">手动排序：</span>
+        <button type="button" class="tab-btn is-active" data-sort="default" data-target={tableId}>
+          默认顺序
+        </button>
+        <button type="button" class="tab-btn" data-sort="priceAsc" data-target={tableId}>
+          月付价低到高
+        </button>
+        <button type="button" class="tab-btn" data-sort="updatedDesc" data-target={tableId}>
+          最近核验
+        </button>
+      </div>
+    )
+  }
+</div>
+
+<div class="table-wrap">
+  <table class="data-table" id={tableId}>
+    <thead>
+      <tr>
+        <th>品牌</th>
+        <th>最低明确月付价</th>
+        <th>月流量</th>
+        <th>套餐周期</th>
+        <th>流量倍率</th>
+        <th>线路资料</th>
+        <th>协议支持</th>
+        <th>客户端支持</th>
+        <th>资料更新时间</th>
+        <th>深度评测入口</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        brands.length === 0 ? (
+          <tr>
+            <td colspan="10">
+              <div class="empty-table-cell">
+                <strong>暂无已核验品牌数据（当前已收录 0 家）</strong>
+                <p>
+                  本对比表直接读取 <code>src/data/brands/</code> 统一数据库。待正式提供品牌名单与公开套餐后，系统将自动渲染全部 10 项对比字段。
+                  可先<a href="/brands/template-preview/">预览品牌档案模板</a>或查看<a href="/review-methodology/">核验标准</a>。
+                </p>
+              </div>
+            </td>
+          </tr>
+        ) : (
+          brands.map((b, idx) => {
+            const monthlyPrice = getLowestExplicitMonthlyPrice(b);
+            return (
+              <tr
+                data-order={idx}
+                data-price={monthlyPrice ?? 999999}
+                data-updated={b.lastVerified}
+              >
+                <td>
+                  <strong>
+                    <a href={`/brands/${b.slug}/`}>{b.name}</a>
+                  </strong>
+                </td>
+                <td class="tabular">
+                  {monthlyPrice !== null ? (
+                    `¥${monthlyPrice}`
+                  ) : (
+                    <span class="missing-value">待核实</span>
+                  )}
+                </td>
+                <td>{formatMissing(b.traffic)}</td>
+                <td>
+                  {b.billingPeriod.length > 0
+                    ? b.billingPeriod.map((p) => BILLING_PERIOD_LABELS[p].replace('套餐', '')).join(' / ')
+                    : '待核实'}
+                </td>
+                <td>{formatMissing(b.trafficMultiplier)}</td>
+                <td>{formatMissing(b.routeInformation.type)}</td>
+                <td>{b.protocols.length > 0 ? b.protocols.join(', ') : '待核实'}</td>
+                <td>
+                  {b.clientCompatibility.length > 0
+                    ? b.clientCompatibility.slice(0, 3).join(', ')
+                    : '待核实'}
+                </td>
+                <td class="tabular">{b.lastVerified}</td>
+                <td>
+                  <a href={`/brands/${b.slug}/`} class="btn btn-secondary btn-sm">
+                    查看评测
+                  </a>
+                </td>
+              </tr>
+            );
+          })
+        )
+      }
+    </tbody>
+  </table>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-sort][data-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.target;
+      const mode = btn.dataset.sort;
+      if (!targetId) return;
+      const table = document.getElementById(targetId);
+      const tbody = table?.querySelector('tbody');
+      if (!tbody) return;
+
+      const siblings = btn.parentElement?.querySelectorAll('[data-sort]');
+      siblings?.forEach((s) => s.classList.remove('is-active'));
+      btn.classList.add('is-active');
+
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      rows.sort((a, b) => {
+        if (mode === 'priceAsc') {
+          return Number(a.dataset.price || 999999) - Number(b.dataset.price || 999999);
+        }
+        if (mode === 'updatedDesc') {
+          return (b.dataset.updated || '').localeCompare(a.dataset.updated || '');
+        }
+        return Number(a.dataset.order || 0) - Number(b.dataset.order || 0);
+      });
+      rows.forEach((r) => tbody.appendChild(r));
+    });
+  });
+</script>
+
+<style>
+  .compare-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+  .compare-note {
+    font-size: 0.83rem;
+    color: var(--ink-secondary);
+  }
+  .sort-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .sort-label {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+  .empty-table-cell {
+    padding: 1rem 0.5rem;
+    max-width: min(68ch, calc(100vw - 4.5rem));
+    white-space: normal;
+  }
+  .empty-table-cell p {
+    margin: 0.4rem 0 0;
+    font-size: 0.86rem;
+  }
+</style>

@@ -1,0 +1,25 @@
+{
+  "name": "fanqiangjichang-cc",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FanQiangJiChang.cc — 中文机场推荐、品牌评测、套餐价格对比与网络技术知识门户",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "build:astro": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.2.0",
+    "@astrojs/rss": "^4.0.11",
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.5.0"
+  },
+  "devDependencies": {
+    "pagefind": "^1.3.0",
+    "typescript": "^5.8.0"
+  }
+}

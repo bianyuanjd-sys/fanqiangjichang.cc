@@ -1,0 +1,26 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404)"
+  description="您访问的页面不存在或已迁移，请返回首页或使用站内搜索查找机场推荐、套餐对比与教程。"
+  noindex={true}
+>
+  <section class="section">
+    <div class="container" style="max-width:680px;text-align:center;padding:3rem 1rem;">
+      <span class="badge badge-gold tabular">HTTP 404</span>
+      <h1 style="margin:0.85rem 0 0.75rem;">抱歉，您访问的页面不存在</h1>
+      <p style="margin-bottom:1.5rem;">
+        该链接可能已更改、拼写有误或对应品牌档案尚未上线。您可以通过以下入口继续浏览本站核心内容：
+      </p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.65rem;">
+        <a href="/" class="btn btn-primary">返回首页</a>
+        <a href="/recommend/" class="btn btn-secondary">机场推荐</a>
+        <a href="/knowledge/" class="btn btn-secondary">知识库</a>
+        <a href="/faq/" class="btn btn-secondary">FAQ 中心</a>
+        <a href="/search/" class="btn btn-ghost">站内搜索</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

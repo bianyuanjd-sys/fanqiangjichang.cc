@@ -1,0 +1,207 @@
+---
+import { getPublishedBrandsSortedByDisplay } from '@data/brands';
+import { VERIFICATION_LABELS, type BrandRecord } from '@data/brands/schema';
+import BrandPlanTable from './BrandPlanTable.astro';
+
+interface Props {
+  brands?: BrandRecord[];
+  title?: string;
+}
+
+const {
+  brands = getPublishedBrandsSortedByDisplay(),
+  title = '机场品牌连续深度评测目录',
+} = Astro.props;
+---
+
+<section id="brand-reviews">
+  <h2>{title}</h2>
+  <p style="font-size:14.5px;color:var(--vp-c-text-2);">
+    以下按全站展示顺序连续展开全部 {brands.length} 家已核实机场的独立介绍、核心参数、优劣分析、独立静态套餐表与官方注册入口。
+  </p>
+
+  <div class="brand-review-stream">
+    {
+      brands.map((brand) => (
+        <article class="brand-review-item" id={`brand-${brand.slug}`}>
+          <div class="brand-review-head">
+            <span class="rank-circle">{brand.displayOrder}</span>
+            {brand.logo ? (
+              <img src={brand.logo} alt={`${brand.name} Logo`} class="brand-logo-img" width="36" height="36" loading="lazy" />
+            ) : (
+              <span class="brand-logo-box" aria-hidden="true">{brand.name.slice(0, 1)}</span>
+            )}
+            <div class="brand-head-text">
+              <h3 style="margin:0;">
+                {brand.displayOrder}. {brand.name}
+                <span class="brand-en tabular">({brand.englishName})</span>
+              </h3>
+              <div class="brand-pos">{brand.brandPositioning}</div>
+            </div>
+          </div>
+
+          <div class="pill-row">
+            {brand.promotionUrl && (
+              <a
+                href={brand.promotionUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow sponsored"
+                class="pill-chip pill-chip-primary"
+              >
+                官方推广注册入口 ↗
+              </a>
+            )}
+            <a href={`/brands/${brand.slug}/`} class="pill-chip">
+              完整深度评测页
+            </a>
+            <span class="pill-chip">状态：{VERIFICATION_LABELS[brand.verificationStatus]}</span>
+            <span class="pill-chip">最低月付：{brand.price.lowestExplicitMonthlyCny !== null ? `¥${brand.price.lowestExplicitMonthlyCny}` : '见官网'}</span>
+            {brand.promoCode && <span class="pill-chip">优惠码：<code>{brand.promoCode}</code></span>}
+            <span class="pill-chip">线路：{brand.routeInformation.type}</span>
+            <span class="pill-chip">协议：{brand.protocols.join('/')}</span>
+          </div>
+
+          <p class="brand-review-desc">{brand.description}</p>
+
+          <div class="pros-cons-grid">
+            <div class="pc-box">
+              <strong>优势与核验亮点：</strong>
+              <ul>
+                {brand.advantages.map((a) => <li>{a}</li>)}
+              </ul>
+            </div>
+            <div class="pc-box">
+              <strong>局限与需留意之处：</strong>
+              <ul>
+                {brand.limitations.map((l) => <li>{l}</li>)}
+              </ul>
+            </div>
+          </div>
+
+          <BrandPlanTable brand={brand} />
+
+          <p class="plan-note-line">
+            <strong>套餐与下单说明：</strong>
+            {brand.purchaseNotes[0]}（{brand.commercialDisclosure}）
+          </p>
+
+          <div class="brand-review-actions">
+            {brand.promotionUrl && (
+              <a
+                href={brand.promotionUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow sponsored"
+                class="vp-btn vp-btn-primary vp-btn-sm"
+              >
+                前往 {brand.name} 官方注册 ↗
+              </a>
+            )}
+            <a href={`/brands/${brand.slug}/`} class="vp-btn vp-btn-sm">
+              查看 {brand.name} 完整深度评测 →
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .brand-review-stream {
+    display: flex;
+    flex-direction: column;
+  }
+  .brand-review-item {
+    padding: 24px 0 28px;
+    border-bottom: 1px solid var(--vp-c-border);
+    scroll-margin-top: calc(var(--vp-nav-height) + 56px);
+  }
+  .brand-review-item:last-child {
+    border-bottom: none;
+  }
+  .brand-review-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-logo-img {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--vp-c-divider);
+    object-fit: cover;
+    background-color: #ffffff;
+    flex-shrink: 0;
+  }
+  .brand-logo-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--vp-c-divider);
+    background-color: var(--vp-c-brand-soft);
+    color: var(--vp-c-brand-1);
+    font-weight: 700;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-head-text {
+    min-width: 0;
+  }
+  .brand-en {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--vp-c-text-3);
+    margin-left: 6px;
+  }
+  .brand-pos {
+    font-size: 13px;
+    color: var(--vp-c-text-2);
+    margin-top: 2px;
+  }
+  .brand-review-desc {
+    margin: 8px 0 12px;
+    font-size: 15px;
+    line-height: 27px;
+  }
+  .pros-cons-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (min-width: 680px) {
+    .pros-cons-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pc-box {
+    padding: 10px 12px;
+    border-radius: 8px;
+    background-color: var(--vp-c-bg-soft);
+    border: 1px solid var(--vp-c-divider);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .pc-box ul {
+    margin: 6px 0 0;
+    padding-left: 1.15rem;
+  }
+  .pc-box li {
+    margin-bottom: 4px;
+    line-height: 1.55;
+  }
+  .plan-note-line {
+    font-size: 13.5px;
+    color: var(--vp-c-text-2);
+    margin: 0 0 12px;
+    line-height: 1.65;
+  }
+  .brand-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>

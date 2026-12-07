@@ -1,0 +1,9 @@
+cluster_id,cluster_name,pillar_url,primary_keywords,supporting_urls,conversion_goal
+C01,核心门户与决策首页,/,"翻墙机场|翻墙推荐","/recommend/|/ranking/|/plans/",引导快速选择与进入品牌档案
+C02,机场推荐与选购体系,/recommend/,"机场推荐|翻墙机场推荐|机场品牌推荐","/guides/reliable-airport-guide/|/guides/beginner-buying-checklist/|/guides/traffic-multiplier-and-billing-guide/",透明对比后进入核验品牌档案
+C03,多维度排行榜体系,/ranking/,"机场排行榜|机场排名","/ranking/stable/|/ranking/cheap/|/ranking/value/|/ranking/monthly/|/ranking/dedicated/",按真实需求筛选并查看核验品牌
+C04,品牌数据库与深度评测,/brands/,"机场评测|机场大全|[品牌名]评测","/brands/[slug]/",提供完整档案与真实官方/推广入口
+C05,套餐与价格对比中心,/plans/,"机场套餐对比|机场价格|机场月付","/ranking/monthly/|/guides/traffic-multiplier-and-billing-guide/",横向比较月付/季付/半年付/年付/一次性套餐
+C06,第三方客户端知识库,/knowledge/,"Clash教程|Shadowrocket订阅|sing-box教程|SSR教程","/knowledge/clash-verge-rev-guide/|/knowledge/shadowrocket-ios-guide/|/knowledge/sing-box-mihomo-core-guide/|/knowledge/subscription-import-and-update/|/knowledge/client-troubleshooting-guide/",获取长尾搜索流量并建立信任
+C07,网络协议与线路百科,/knowledge/,"IEPL线路|IPLC线路|VLESS REALITY|Hysteria2","/knowledge/proxy-protocols-comparison/|/knowledge/airport-route-types-explained/|/knowledge/evening-peak-packet-loss-analysis/",GEO/AEO 专业词条引用与知识内链
+C08,独立FAQ问答中心,/faq/,"机场常见问题|翻墙机场FAQ","/guides/beginner-buying-checklist/|/knowledge/client-troubleshooting-guide/",长尾问答聚合与 FAQPage 结构化展示

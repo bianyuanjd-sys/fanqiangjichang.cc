@@ -1,0 +1,151 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import BrandPromotionList from '@components/BrandPromotionList.astro';
+import QuickChoice from '@components/QuickChoice.astro';
+import AirportComparisonTable from '@components/AirportComparisonTable.astro';
+import AirportDirectory from '@components/AirportDirectory.astro';
+import BrandReviewSection from '@components/BrandReviewSection.astro';
+import PaymentChecklist from '@components/PaymentChecklist.astro';
+import TrialAndDiscount from '@components/TrialAndDiscount.astro';
+import ReviewMethodology from '@components/ReviewMethodology.astro';
+import RiskDisclosure from '@components/RiskDisclosure.astro';
+import FAQSection from '@components/FAQSection.astro';
+import { getPublishedBrandsSortedByDisplay } from '@data/brands';
+import { FAQ_ITEMS, getHotFaqs } from '@data/faq';
+import { SITE } from '@data/site';
+
+const brands = getPublishedBrandsSortedByDisplay();
+const hotFaqs = getHotFaqs(6);
+const guides = await getCollection('guides');
+const knowledge = await getCollection('knowledge');
+
+const tocItems = [
+  { depth: 2, slug: 'brand-promotion-list', text: '顶部品牌推广目录（12 家）' },
+  { depth: 2, slug: 'quick-choice', text: '先按使用方式选（快速选择）' },
+  { depth: 2, slug: 'airport-comparison', text: '机场快速对比表' },
+  { depth: 2, slug: 'airport-directory', text: '机场汇总表（完整目录）' },
+  { depth: 2, slug: 'brand-reviews', text: '机场品牌连续深度评测' },
+  ...brands.map((b) => ({
+    depth: 3,
+    slug: `brand-${b.slug}`,
+    text: `${b.displayOrder}. ${b.name}`,
+  })),
+  { depth: 2, slug: 'payment-checklist', text: '付款前核对（6 项清单）' },
+  { depth: 2, slug: 'trial-discount', text: '优惠与试用说明' },
+  { depth: 2, slug: 'review-methodology', text: '筛选标准与测试方法' },
+  { depth: 2, slug: 'disclosure-section', text: '推广披露与风险说明' },
+  { depth: 2, slug: 'knowledge-index', text: '选购指南与客户端知识库' },
+  { depth: 2, slug: 'faq-section', text: `热门常见问题（${FAQ_ITEMS.length} 条）` },
+];
+---
+
+<ArticleLayout
+  title="2026年12月机场推荐与排行榜：12家机场品牌评测、套餐价格对比与选购指南"
+  subtitle="持续整理机场品牌资料、套餐价格、节点线路、使用体验与选购信息，帮助用户了解不同机场服务的价格、线路和套餐差异。"
+  description={SITE.description}
+  category="2026年12月机场推荐"
+  tags={['机场推荐', '机场排行榜', '机场评测', '2026年12月更新', '机场套餐', '边缘节点']}
+  pubDate="2026-12-06"
+  updatedDate={SITE.lastUpdated}
+  readingTime="15 分钟"
+  headings={tocItems}
+>
+  <blockquote class="lead-disclosure">
+    <p>
+      <strong>短周期试错与商业披露前置说明：</strong>
+      本页整理 <strong>12 家已完成基础核验的机场品牌</strong>（全站主推：<strong>边缘节点</strong>），均已补充明确月付起步价、优惠码、线路协议与官方注册入口。所有外链均含商业推广披露，商业展示顺序不代表客观性能排名，<strong>强烈建议首次购买优先选择明确月付套餐试错</strong>。
+    </p>
+  </blockquote>
+
+  <!-- 1. 顶部紧凑品牌推广目录 -->
+  <BrandPromotionList variant="top" title="2026年12月机场品牌推荐目录" />
+
+  <!-- 2. 快速选择 + 快捷锚点导航 + 交互筛选 -->
+  <QuickChoice />
+
+  <!-- 3. 机场快速对比表 -->
+  <AirportComparisonTable title="2026年12月机场快速对比表（12家品牌）" />
+
+  <!-- 4. 机场汇总表 -->
+  <AirportDirectory title="2026年12月机场排行榜与汇总目录" />
+
+  <!-- 5. 连续品牌深度评测目录 + 每家独立静态套餐表（参考 mahu.blog + ermao.net） -->
+  <BrandReviewSection />
+
+  <!-- 6. 付款前核对（6 项清单） -->
+  <PaymentChecklist />
+
+  <!-- 7. 优惠与试用 + iOS 订阅说明 -->
+  <TrialAndDiscount />
+
+  <!-- 8. 机场筛选标准、测试方法与证据说明 -->
+  <ReviewMethodology />
+
+  <!-- 9. 推广披露与风险说明 -->
+  <RiskDisclosure />
+
+  <!-- 10. 选购指南与知识库直达 -->
+  <section id="knowledge-index">
+    <h2>机场选购专题与客户端知识库</h2>
+    <p style="font-size:14.5px;color:var(--vp-c-text-2);">
+      买好机场后如何配置客户端、看懂协议与线路、排查连接超时？可直接阅读以下原创深度教程：
+    </p>
+    <div class="doc-link-grid">
+      <div class="doc-link-box">
+        <strong>机场选购与避坑专题（{guides.length} 篇）</strong>
+        <ul>
+          {guides.map((g) => (
+            <li><a href={`/guides/${g.id}/`}>{g.data.title}</a></li>
+          ))}
+        </ul>
+      </div>
+      <div class="doc-link-box">
+        <strong>客户端教程、协议百科与排错（{knowledge.length} 篇）</strong>
+        <ul>
+          {knowledge.slice(0, 6).map((k) => (
+            <li><a href={`/knowledge/${k.id}/`}>{k.data.title}</a></li>
+          ))}
+        </ul>
+        <p style="margin:6px 0 0;font-size:13px;"><a href="/knowledge/">查看全部知识库文章 →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. 热门 FAQ -->
+  <FAQSection
+    title={`热门常见问题（精选 6 / ${FAQ_ITEMS.length} 条）`}
+    items={hotFaqs}
+    moreHref="/faq/"
+    moreLabel={`进入完整 FAQ 中心（${FAQ_ITEMS.length} 条）→`}
+  />
+</ArticleLayout>
+
+<style>
+  .doc-link-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (min-width: 720px) {
+    .doc-link-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .doc-link-box {
+    padding: 12px 14px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 8px;
+    background-color: var(--vp-c-bg-soft);
+    font-size: 14px;
+  }
+  .doc-link-box ul {
+    margin: 8px 0 0;
+    padding-left: 1.2rem;
+  }
+  .doc-link-box li {
+    margin-bottom: 5px;
+    line-height: 1.55;
+  }
+</style>

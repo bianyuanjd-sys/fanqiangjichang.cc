@@ -1,0 +1,57 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<aside class:list={['disclosure-box', { 'is-compact': compact }]} aria-label="编辑与商业披露">
+  <div class="disclosure-badge">透明披露</div>
+  <p class="disclosure-text">
+    <strong>数据来源与商业边界说明：</strong>
+    本站所有品牌、套餐价格与线路资料均基于统一数据库维护，缺失项明确标注「待核实 / 未公开 / 暂无资料」。商业推广展示顺序与客观资料透明度严格分离；在正式品牌名单与推广链接录入前，不编造价格、不虚构测速数据、不生成无效外链。
+    <a href="/disclosure/">查看完整商业披露</a> · <a href="/review-methodology/">查看评测方法</a>
+  </p>
+</aside>
+
+<style>
+  .disclosure-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.65rem 0.9rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--accent-gold-soft);
+    border: 1px solid var(--accent-gold-border);
+    font-size: 0.84rem;
+    line-height: 1.6;
+  }
+  .disclosure-box.is-compact {
+    padding: 0.68rem 0.95rem;
+    font-size: 0.81rem;
+  }
+  .disclosure-badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--status-pending);
+    background-color: #fff;
+    border: 1px solid var(--accent-gold-border);
+    border-radius: 4px;
+    padding: 0.12rem 0.45rem;
+    flex-shrink: 0;
+  }
+  .disclosure-text {
+    margin: 0;
+    color: #4b3d1e;
+    flex: 1;
+    min-width: 240px;
+  }
+  .disclosure-text a {
+    color: var(--accent-pine);
+    font-weight: 600;
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+</style>

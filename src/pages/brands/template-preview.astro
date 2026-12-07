@@ -1,0 +1,54 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import BrandPlanTable from '@components/BrandPlanTable.astro';
+import { templatePreviewBrand } from '@data/brands';
+
+const brand = templatePreviewBrand;
+const tocItems = [
+  { depth: 2, slug: 'overview', text: '模板结构说明' },
+  { depth: 2, slug: 'plans', text: '标准静态套餐表' },
+  { depth: 2, slug: 'specs', text: '20 项核验字段明细' },
+];
+---
+
+<ArticleLayout
+  title="品牌独立档案与深度评测模板预览（20 项标准结构）"
+  subtitle="本页用于核验品牌档案标准字段结构，非真实在售品牌，已标记 noindex。"
+  description="墙外机场（QIANGWAI AIRPORT）品牌独立档案标准模板预览页。"
+  category="内部样板"
+  noindex={true}
+  breadcrumbs={[
+    { label: '首页', href: '/' },
+    { label: '品牌评测', href: '/brands/' },
+    { label: '标准模板预览' },
+  ]}
+  headings={tocItems}
+>
+  <div class="vp-notice vp-notice-warning" id="overview">
+    <div class="vp-notice-title">模板预览说明</div>
+    <p style="margin:0;">
+      正式 12 家收录品牌请前往 <a href="/brands/">品牌评测目录</a>（如 <a href="/brands/bianyuanjiedian/">边缘节点</a>、<a href="/brands/jilianyun/">极连云</a>、<a href="/brands/guangnianti/">光年梯</a>）。
+    </p>
+  </div>
+
+  <section id="plans">
+    <h2>标准静态套餐表结构</h2>
+    <BrandPlanTable brand={brand} />
+  </section>
+
+  <section id="specs">
+    <h2>20 项品牌档案完整核验清单</h2>
+    <ol>
+      <li>品牌概况、英文名与唯一 Slug</li>
+      <li>品牌定位与适用场景</li>
+      <li>官方入口与合规推广入口（含 rel 规范）</li>
+      <li>五周期静态套餐表（月付 / 季付 / 半年付 / 年付 / 一次性）</li>
+      <li>流量倍率规则与节点地区</li>
+      <li>线路架构说明与协议支持</li>
+      <li>主流客户端兼容与设备数限制</li>
+      <li>AI 与流媒体兼容性及退款政策</li>
+      <li>优势、局限、适用人群、购买注意事项与独立 FAQ</li>
+      <li>深度评测结论、资料来源与商业披露</li>
+    </ol>
+  </section>
+</ArticleLayout>

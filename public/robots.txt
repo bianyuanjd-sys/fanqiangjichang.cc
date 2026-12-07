@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /brands/template-preview/
+
+Sitemap: https://fanqiangjichang.cc/sitemap-index.xml

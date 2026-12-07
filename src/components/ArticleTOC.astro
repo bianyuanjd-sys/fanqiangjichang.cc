@@ -1,0 +1,226 @@
+---
+export interface TocItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  items: TocItem[];
+  title?: string;
+  mode?: 'aside' | 'mobile';
+}
+
+const { items, title = '此页目录', mode = 'aside' } = Astro.props;
+const visibleItems = items.filter((i) => i.depth >= 2 && i.depth <= 3);
+---
+
+{
+  visibleItems.length > 0 && mode === 'mobile' && (
+    <div class="vp-local-nav">
+      <details class="vp-local-toc">
+        <summary>
+          <span>{title}（{visibleItems.length} 节）</span>
+          <span class="vp-local-chevron">▾</span>
+        </summary>
+        <ul class="vp-local-toc-list">
+          {visibleItems.map((h) => (
+            <li class:list={[`depth-${h.depth}`]}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  )
+}
+
+{
+  visibleItems.length > 0 && mode === 'aside' && (
+    <aside class="vp-right-aside" aria-label="文章目录">
+      <div class="vp-aside-sticky">
+        <div class="vp-aside-title">{title}</div>
+        <nav class="vp-toc-nav" data-toc-spy>
+          <ul>
+            {visibleItems.map((h) => (
+              <li class:list={[`depth-${h.depth}`]}>
+                <a href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </aside>
+  )
+}
+
+<script>
+  const tocNav = document.querySelector('[data-toc-spy]');
+  if (tocNav) {
+    const links = Array.from(tocNav.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+    const targets = links
+      .map((a) => document.getElementById(a.dataset.tocLink || ''))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (targets.length > 0 && 'IntersectionObserver' in window) {
+      const setActive = (id: string) => {
+        links.forEach((l) => {
+          l.classList.toggle('is-active', l.dataset.tocLink === id);
+        });
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length > 0 && visible[0].target.id) {
+            setActive(visible[0].target.id);
+          }
+        },
+        { rootMargin: '-84px 0px -65% 0px', threshold: 0 }
+      );
+
+      targets.forEach((t) => observer.observe(t));
+      setActive(targets[0].id);
+    }
+  }
+</script>
+
+<style>
+  /* Mobile Collapsible Sticky TOC */
+  .vp-local-nav {
+    display: block;
+    position: sticky;
+    top: var(--vp-nav-height);
+    z-index: 35;
+    margin: -10px -18px 18px;
+    padding: 8px 18px;
+    background-color: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--vp-c-divider);
+  }
+  @media (min-width: 768px) {
+    .vp-local-nav {
+      margin: -14px -34px 20px;
+      padding: 8px 34px;
+    }
+  }
+  @media (min-width: 1180px) {
+    .vp-local-nav {
+      display: none;
+    }
+  }
+  .vp-local-toc summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--vp-c-text-1);
+    padding: 4px 2px;
+  }
+  .vp-local-toc summary::-webkit-details-marker {
+    display: none;
+  }
+  .vp-local-toc-list {
+    list-style: none;
+    margin: 10px 0 4px;
+    padding: 10px 12px;
+    max-height: 52vh;
+    overflow-y: auto;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 10px;
+    background-color: var(--vp-c-bg-safe);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .vp-local-toc-list li.depth-2 {
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .vp-local-toc-list li.depth-3 {
+    padding-left: 14px;
+    font-size: 13px;
+  }
+  .vp-local-toc-list a {
+    color: var(--vp-c-text-2);
+    line-height: 1.5;
+  }
+
+  /* Desktop Right Sticky TOC Card */
+  .vp-right-aside {
+    display: none;
+  }
+  @media (min-width: 1180px) {
+    .vp-right-aside {
+      display: block;
+      width: var(--vp-aside-width);
+    }
+    .vp-aside-sticky {
+      position: sticky;
+      top: calc(var(--vp-nav-height) + 22px);
+      background-color: var(--vp-c-bg);
+      border: 1px solid var(--vp-c-divider);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px;
+      box-shadow: var(--shadow-card);
+      max-height: calc(100vh - var(--vp-nav-height) - 40px);
+      overflow-y: auto;
+    }
+  }
+  .vp-aside-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--vp-c-dark);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--vp-c-divider);
+  }
+  .vp-toc-nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .vp-toc-nav li {
+    line-height: 1.55;
+  }
+  .vp-toc-nav li.depth-2 a {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--vp-c-text-1);
+  }
+  .vp-toc-nav li.depth-3 {
+    padding-left: 14px;
+  }
+  .vp-toc-nav li.depth-3 a {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--vp-c-text-2);
+  }
+  .vp-toc-nav a {
+    display: block;
+    padding: 3px 0 3px 10px;
+    border-left: 2px solid transparent;
+    white-space: normal;
+    word-break: break-word;
+    transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+    border-radius: 0 5px 5px 0;
+  }
+  .vp-toc-nav a:hover {
+    color: var(--vp-c-brand-1);
+    background-color: var(--vp-c-bg-safe);
+  }
+  .vp-toc-nav a.is-active {
+    color: var(--vp-c-brand-1);
+    border-left-color: var(--vp-c-brand-1);
+    background-color: var(--vp-c-brand-soft);
+    font-weight: 600;
+  }
+</style>

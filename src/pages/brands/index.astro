@@ -1,0 +1,34 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import BrandPromotionList from '@components/BrandPromotionList.astro';
+import BrandReviewSection from '@components/BrandReviewSection.astro';
+import RiskDisclosure from '@components/RiskDisclosure.astro';
+import { getPublishedBrandsSortedByDisplay } from '@data/brands';
+
+const brands = getPublishedBrandsSortedByDisplay();
+
+const tocItems = [
+  { depth: 2, slug: 'brand-promotion-list', text: '12 家品牌快捷目录' },
+  { depth: 2, slug: 'brand-reviews', text: '连续品牌深度评测' },
+  ...brands.map((b) => ({ depth: 3, slug: `brand-${b.slug}`, text: `${b.displayOrder}. ${b.name}` })),
+  { depth: 2, slug: 'disclosure-section', text: '推广披露与风险说明' },
+];
+---
+
+<ArticleLayout
+  title="2026年12月机场品牌评测与12家机场档案目录"
+  subtitle="统一读取品牌数据库，汇总全部 12 家机场的独立档案、套餐价格表、节点线路资料与深度评测。"
+  description="墙外机场（QIANGWAI AIRPORT）机场品牌数据库与深度评测中心：涵盖12家机场品牌目录、静态套餐表与独立评测入口。"
+  category="机场品牌评测"
+  tags={['机场评测', '机场品牌推荐', '机场套餐价格对比']}
+  pubDate="2026-12-06"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '品牌评测' }]}
+  headings={tocItems}
+>
+  <p>
+    每家已收录机场均拥有独立详情页（<code>/brands/[slug]/</code>）与统一静态套餐表。也可随时查看 <a href="/brands/template-preview/">20 项品牌档案标准样板</a> 了解完整核验字段。
+  </p>
+  <BrandPromotionList variant="top" title="全部已收录品牌目录（12 家）" />
+  <BrandReviewSection title="全站 12 家机场品牌连续评测" />
+  <RiskDisclosure />
+</ArticleLayout>

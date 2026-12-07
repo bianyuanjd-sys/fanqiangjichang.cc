@@ -1,0 +1,9 @@
+keyword,user_question,intent_stage,serp_gap_opportunity,geo_aeo_angle,assigned_url
+翻墙机场推荐,哪些翻墙机场靠谱、怎么避免买到跑路服务？,考虑/对比,多数榜单缺乏透明核验标准且混用年付折算价,首段直接给出透明筛选框架与短周期试错建议,/recommend/
+机场排行榜,有没有不靠虚假测速图的客观机场榜单？,对比,市面榜单普遍用商业推广位冒充性能排名,将商业展示顺序与资料完整度/核验记录彻底分离,/ranking/
+机场套餐对比,月付、季付、年付和一次性流量包怎么算最划算？,决策,多数页面把年付月均价标成月付价误导新手,按月付→季付→半年付→年付→一次性静态分列并标注倍率,/plans/
+IEPL与IPLC区别,专线机场宣传的IEPL和IPLC到底有什么区别？,认知/调研,营销词泛滥但缺少清晰技术定义与成本边界,先给精炼定义再对比物理层/协议层/价格/核验难度,/knowledge/airport-route-types-explained/
+Clash Verge Rev教程,Windows和macOS怎么用Clash Verge Rev导入订阅？,使用/配置,旧Clash教程已过时且混杂不安全下载源,提供Mihomo内核配置步骤、TUN模式与System Proxy对比,/knowledge/clash-verge-rev-guide/
+VLESS REALITY协议,VLESS REALITY和Hysteria2、Trojan该选哪个？,认知/调研,用户只看到名词不了解抗封锁与UDP限速差异,用结构化矩阵对比加密层、传输层、QoS敏感度与客户端要求,/knowledge/proxy-protocols-comparison/
+机场故障排查,机场节点全部超时、更新订阅失败或本地无法联网怎么办？,售后/排错,教程分散在零碎帖子中缺乏按症状分步定位,按症状→原因→排查步骤建立结构化故障树,/knowledge/client-troubleshooting-guide/
+机场流量倍率,同样100GB流量为什么在不同机场消耗速度差好几倍？,决策,倍率规则常藏在节点名称或小字条款中,明确解释1x/1.5x/2x/5x倍率对真实可用流量的影响,/guides/traffic-multiplier-and-billing-guide/

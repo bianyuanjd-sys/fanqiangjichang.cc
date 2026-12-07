@@ -1,0 +1,25 @@
+url,title,category,target_keyword,word_count_target,schema_type,internal_links_to,status
+/,翻墙机场推荐与排行榜：机场品牌评测、套餐价格及选购指南,首页,翻墙机场,2000+,WebSite+Organization,/recommend/|/ranking/|/plans/|/brands/|/knowledge/|/faq/,已实现
+/recommend/,翻墙机场推荐指南：选购框架、核验标准与透明对比,推荐专题,机场推荐,3500+,Article+BreadcrumbList,/ranking/|/plans/|/guides/beginner-buying-checklist/|/review-methodology/,已实现
+/ranking/,2026翻墙机场排行榜：基于资料透明度与核验记录的多维榜单,排行榜,机场排行榜,2500+,ItemList+BreadcrumbList,/ranking/stable/|/ranking/cheap/|/ranking/value/|/ranking/monthly/|/ranking/dedicated/,已实现
+/ranking/stable/,稳定机场推荐与核验筛选标准,排行榜子页,稳定机场推荐,2000+,ItemList+BreadcrumbList,/ranking/|/knowledge/airport-route-types-explained/|/knowledge/evening-peak-packet-loss-analysis/,已实现
+/ranking/cheap/,便宜机场推荐与低价套餐风险核查,排行榜子页,便宜机场推荐,2000+,ItemList+BreadcrumbList,/ranking/|/plans/|/guides/traffic-multiplier-and-billing-guide/,已实现
+/ranking/value/,性价比机场推荐：单GB成本与线路透明度的平衡,排行榜子页,性价比机场,2000+,ItemList+BreadcrumbList,/ranking/|/plans/|/guides/reliable-airport-guide/,已实现
+/ranking/monthly/,月付机场推荐：短周期试错与降低沉没成本指南,排行榜子页,月付机场,2000+,ItemList+BreadcrumbList,/ranking/|/plans/|/guides/beginner-buying-checklist/,已实现
+/ranking/dedicated/,专线机场推荐：IEPL/IPLC 线路核验与适用场景,排行榜子页,专线机场,2000+,ItemList+BreadcrumbList,/ranking/|/knowledge/airport-route-types-explained/,已实现
+/brands/,机场品牌数据库与深度评测目录,品牌评测,机场评测,1500+,CollectionPage,/brands/template-preview/|/review-methodology/|/disclosure/,已实现
+/plans/,机场套餐价格对比：月付、季付、半年付、年付及一次性流量包,套餐价格,机场套餐对比,1800+,WebPage+BreadcrumbList,/ranking/monthly/|/guides/traffic-multiplier-and-billing-guide/,已实现
+/guides/reliable-airport-guide/,靠谱机场怎么选：2026年稳定机场核验与避坑完整指南,选购专题,靠谱机场,3500+,Article+FAQPage,/recommend/|/guides/beginner-buying-checklist/|/knowledge/airport-route-types-explained/,已实现
+/guides/beginner-buying-checklist/,新手机场购买指南与付款前10项检查清单,选购专题,新手机场购买指南,3200+,Article+FAQPage,/plans/|/ranking/monthly/|/knowledge/clash-verge-rev-guide/,已实现
+/guides/traffic-multiplier-and-billing-guide/,机场套餐价格与流量倍率深度解析：别被年付折算价误导,选购专题,机场流量倍率,3000+,Article+FAQPage,/plans/|/ranking/cheap/|/ranking/value/,已实现
+/guides/high-speed-airport-criteria/,高速机场如何判断：带宽、晚高峰吞吐与测速陷阱拆解,选购专题,高速机场,3000+,Article+FAQPage,/knowledge/evening-peak-packet-loss-analysis/|/ranking/dedicated/,已实现
+/knowledge/clash-verge-rev-guide/,Clash Verge Rev 使用与订阅导入完整教程（Windows/macOS/Linux）,客户端教程,Clash Verge Rev教程,3200+,Article+FAQPage,/knowledge/sing-box-mihomo-core-guide/|/knowledge/subscription-import-and-update/,已实现
+/knowledge/shadowrocket-ios-guide/,Shadowrocket（小火箭）iOS 订阅配置、分流规则与节点管理教程,客户端教程,Shadowrocket订阅,3000+,Article+FAQPage,/knowledge/subscription-import-and-update/|/knowledge/client-troubleshooting-guide/,已实现
+/knowledge/sing-box-mihomo-core-guide/,Mihomo（Clash Meta）与 sing-box 内核深度对比与选型指南,客户端教程,sing-box教程,3000+,Article+FAQPage,/knowledge/clash-verge-rev-guide/|/knowledge/proxy-protocols-comparison/,已实现
+/knowledge/ssr-protocol-and-subscription/,SSR 协议原理与订阅机制说明：现状、兼容性与迁移建议,客户端教程,SSR教程,2800+,Article+FAQPage,/knowledge/proxy-protocols-comparison/|/knowledge/subscription-import-and-update/,已实现
+/knowledge/proxy-protocols-comparison/,Shadowsocks、VMess、Trojan、VLESS REALITY 与 Hysteria2 协议全面对比,网络技术,VLESS REALITY协议,3600+,Article+FAQPage,/knowledge/sing-box-mihomo-core-guide/|/knowledge/airport-route-types-explained/,已实现
+/knowledge/airport-route-types-explained/,IEPL、IPLC、CN2 GIA、BGP 中转与直连线路百科全解,网络技术,IEPL与IPLC区别,3600+,Article+FAQPage,/ranking/dedicated/|/knowledge/evening-peak-packet-loss-analysis/,已实现
+/knowledge/evening-peak-packet-loss-analysis/,晚高峰卡顿、延迟飙升与丢包分析：网络链路瓶颈定位指南,网络技术,机场晚高峰问题,3000+,Article+FAQPage,/knowledge/airport-route-types-explained/|/knowledge/client-troubleshooting-guide/,已实现
+/knowledge/subscription-import-and-update/,机场订阅原理、订阅转换与定时更新机制详解,客户端教程,机场订阅,2800+,Article+FAQPage,/knowledge/clash-verge-rev-guide/|/knowledge/shadowrocket-ios-guide/,已实现
+/knowledge/client-troubleshooting-guide/,代理客户端连接失败、DNS泄漏与节点超时系统排错指南,故障排查,机场故障排查,3200+,Article+FAQPage,/faq/|/knowledge/subscription-import-and-update/,已实现
+/faq/,翻墙机场常见问题：80条机场选择、套餐购买、订阅配置与客户端使用指南,FAQ中心,机场常见问题,8000+,FAQPage,/recommend/|/plans/|/knowledge/,已实现

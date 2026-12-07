@@ -1,0 +1,446 @@
+---
+import Breadcrumb from '@components/Breadcrumb.astro';
+import DisclosureBanner from '@components/DisclosureBanner.astro';
+import {
+  BILLING_PERIOD_LABELS,
+  BILLING_PERIOD_ORDER,
+  formatMissing,
+  getLowestExplicitMonthlyPrice,
+  getTransparencyScore,
+  VERIFICATION_LABELS,
+  type BrandRecord,
+} from '@data/brands/schema';
+
+interface Props {
+  brand: BrandRecord;
+  relatedBrands?: BrandRecord[];
+}
+
+const { brand, relatedBrands = [] } = Astro.props;
+const lowestMonthly = getLowestExplicitMonthlyPrice(brand);
+const score = getTransparencyScore(brand);
+const hasPromo = Boolean(brand.promotionUrl);
+const hasOfficial = Boolean(brand.officialWebsite);
+const hasRegister = Boolean(brand.registrationUrl);
+
+const sections = [
+  { id: 'overview', label: '1. 品牌概况与定位' },
+  { id: 'plans', label: '2. 套餐价格表' },
+  { id: 'network', label: '3. 流量倍率、节点与线路' },
+  { id: 'clients', label: '4. 协议、客户端与设备限制' },
+  { id: 'compat', label: '5. AI 与流媒体兼容、退款政策' },
+  { id: 'pros-cons', label: '6. 优势、局限与适用人群' },
+  { id: 'notes', label: '7. 购买注意事项与常见问题' },
+  { id: 'conclusion', label: '8. 深度评测结论与来源' },
+];
+---
+
+<div class="brand-profile-page">
+  <div class="container">
+    <Breadcrumb
+      items={[
+        { label: '首页', href: '/' },
+        { label: '品牌评测', href: '/brands/' },
+        { label: brand.name },
+      ]}
+    />
+
+    {
+      brand.isTemplatePreview && (
+        <div class="callout callout-gold" role="status">
+          <div class="callout-title">品牌独立档案与深度评测模板预览（非真实在售品牌）</div>
+          <p style="margin:0;">
+            本页面展示 <code>/brands/[slug]/</code> 路由的完整 20 项数据结构与排版规范，已被标记为 <code>noindex</code>，不会进入排行榜或对比表。待正式提供品牌名单与推广资料后，系统将基于此模板自动生成各品牌独立评测页。
+          </p>
+        </div>
+      )
+    }
+
+    <div class="profile-layout">
+      <div class="profile-main">
+        <!-- 1. 品牌概况 & 2. 品牌定位 & 3. 官方入口 -->
+        <header class="card profile-hero" id="overview">
+          <div class="profile-hero-top">
+            <div>
+              <div class="badge-row">
+                <span class:list={['badge', brand.verificationStatus === 'verified' ? 'badge-pine' : 'badge-gold']}>
+                  {VERIFICATION_LABELS[brand.verificationStatus]}
+                </span>
+                <span class="badge badge-neutral tabular">资料透明度指标：{score}/100</span>
+                <span class="badge badge-neutral tabular">最近核验：{brand.lastVerified}</span>
+              </div>
+              <h1>{brand.name}</h1>
+              <p class="profile-en tabular">{brand.englishName}</p>
+            </div>
+          </div>
+
+          <p class="profile-lead">{brand.description}</p>
+
+          <div class="positioning-box">
+            <strong>品牌定位：</strong>
+            <span>{brand.brandPositioning}</span>
+          </div>
+
+          <div class="entry-bar">
+            {
+              hasOfficial ? (
+                <a href={brand.officialWebsite} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-secondary btn-sm">
+                  访问官方网站
+                </a>
+              ) : (
+                <span class="missing-value">官方入口：待配置</span>
+              )
+            }
+            {
+              hasPromo ? (
+                <a href={brand.promotionUrl} target="_blank" rel="noopener noreferrer nofollow sponsored" class="btn btn-primary btn-sm">
+                  推广注册入口（含商业披露）
+                </a>
+              ) : hasRegister ? (
+                <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer nofollow" class="btn btn-primary btn-sm">
+                  品牌注册入口
+                </a>
+              ) : (
+                <span class="missing-value">推广注册入口：尚未配置（不自动生成按钮）</span>
+              )
+            }
+          </div>
+        </header>
+
+        <DisclosureBanner compact />
+
+        <!-- 4. 套餐价格 -->
+        <section class="profile-section" id="plans">
+          <h2>套餐与价格明细（静态分列）</h2>
+          <p class="section-sub">
+            最低明确月付价：
+            <strong class="tabular">
+              {lowestMonthly !== null ? `¥${lowestMonthly} / 月` : '待核实 / 暂无明确月付'}
+            </strong>
+            （严格按 月付 → 季付 → 半年付 → 年付 → 一次性 顺序展示，不将年付折算价冒充月付价）。
+          </p>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>周期</th>
+                  <th>套餐名称</th>
+                  <th>明确标价（CNY）</th>
+                  <th>流量额度</th>
+                  <th>流量倍率</th>
+                  <th>设备限制</th>
+                  <th>速率 / 备注</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  BILLING_PERIOD_ORDER.flatMap((period) =>
+                    brand.plans
+                      .filter((p) => p.billingPeriod === period)
+                      .map((plan) => (
+                        <tr>
+                          <td>
+                            <span class="badge badge-neutral">
+                              {BILLING_PERIOD_LABELS[plan.billingPeriod]}
+                            </span>
+                          </td>
+                          <td><strong>{plan.name}</strong></td>
+                          <td class="tabular">
+                            {plan.priceCny !== null ? (
+                              `¥${plan.priceCny}`
+                            ) : (
+                              <span class="missing-value">待核实</span>
+                            )}
+                          </td>
+                          <td>{plan.trafficLabel}</td>
+                          <td>{plan.trafficMultiplier}</td>
+                          <td>{plan.deviceLimit}</td>
+                          <td>
+                            {plan.speedCap}
+                            {plan.notes ? `（${plan.notes}）` : ''}
+                          </td>
+                        </tr>
+                      ))
+                  )
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. 流量倍率 & 6. 节点地区 & 7. 线路资料 -->
+        <section class="profile-section" id="network">
+          <h2>流量倍率、节点地区与线路资料</h2>
+          <div class="grid-3">
+            <div class="card">
+              <div class="spec-label">流量倍率规则</div>
+              <p class="spec-value">{formatMissing(brand.trafficMultiplier)}</p>
+            </div>
+            <div class="card">
+              <div class="spec-label">节点覆盖地区</div>
+              <p class="spec-value">
+                {brand.nodeRegions.length > 0 ? brand.nodeRegions.join('、') : '待核实'}
+              </p>
+            </div>
+            <div class="card">
+              <div class="spec-label">线路架构类型</div>
+              <p class="spec-value">{formatMissing(brand.routeInformation.type)}</p>
+            </div>
+          </div>
+          <div class="card" style="margin-top:1rem;">
+            <h3>线路资料核验说明</h3>
+            <p style="margin:0.4rem 0 0;">{brand.routeInformation.detail}</p>
+          </div>
+        </section>
+
+        <!-- 8. 协议支持 & 9. 客户端兼容 & 10. 设备限制 -->
+        <section class="profile-section" id="clients">
+          <h2>协议支持、客户端兼容与设备限制</h2>
+          <div class="grid-3">
+            <div class="card">
+              <div class="spec-label">支持协议</div>
+              <p class="spec-value">{brand.protocols.join(' / ')}</p>
+            </div>
+            <div class="card">
+              <div class="spec-label">兼容客户端</div>
+              <p class="spec-value">{brand.clientCompatibility.join('、')}</p>
+            </div>
+            <div class="card">
+              <div class="spec-label">同时在线设备限制</div>
+              <p class="spec-value">{formatMissing(brand.deviceLimit)}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. AI 应用兼容 & 12. 流媒体兼容 & 13. 退款政策 -->
+        <section class="profile-section" id="compat">
+          <h2>AI 应用兼容、流媒体兼容与退款政策</h2>
+          <div class="grid-3">
+            <div class="card">
+              <div class="spec-label">AI 应用兼容性</div>
+              <p class="spec-value">{formatMissing(brand.aiCompatibility)}</p>
+            </div>
+            <div class="card">
+              <div class="spec-label">流媒体兼容性</div>
+              <p class="spec-value">{formatMissing(brand.streamingCompatibility)}</p>
+            </div>
+            <div class="card">
+              <div class="spec-label">退款与售后政策</div>
+              <p class="spec-value">{formatMissing(brand.refundPolicy)}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 14. 优势分析 & 15. 局限分析 & 16. 适用人群 -->
+        <section class="profile-section" id="pros-cons">
+          <h2>优势分析、局限分析与适用人群</h2>
+          <div class="grid-2">
+            <div class="card">
+              <h3 style="color:var(--accent-pine);">可核验优势</h3>
+              <ul class="clean-list">
+                {brand.advantages.map((a) => <li>{a}</li>)}
+              </ul>
+            </div>
+            <div class="card">
+              <h3 style="color:var(--status-danger);">局限与需留意之处</h3>
+              <ul class="clean-list">
+                {brand.limitations.map((l) => <li>{l}</li>)}
+              </ul>
+            </div>
+          </div>
+          <div class="card" style="margin-top:1rem;">
+            <h3>适用人群画像</h3>
+            <ul class="clean-list">
+              {brand.suitableUsers.map((u) => <li>{u}</li>)}
+            </ul>
+          </div>
+        </section>
+
+        <!-- 17. 购买注意事项 & 18. 常见问题 -->
+        <section class="profile-section" id="notes">
+          <h2>购买前注意事项与品牌 FAQ</h2>
+          <div class="callout callout-pine">
+            <div class="callout-title">付款前核对建议</div>
+            <ul class="clean-list" style="margin:0.4rem 0 0;">
+              {brand.purchaseNotes.map((n) => <li>{n}</li>)}
+            </ul>
+          </div>
+
+          <div style="margin-top:1.25rem;">
+            {
+              brand.faqs.map((f) => (
+                <details class="faq-item">
+                  <summary>{f.question}</summary>
+                  <div class="faq-body">{f.answer}</div>
+                </details>
+              ))
+            }
+          </div>
+        </section>
+
+        <!-- 19. 深度评测结论 & 20. 相关品牌对比 -->
+        <section class="profile-section" id="conclusion">
+          <h2>深度评测结论与资料来源</h2>
+          <div class="card">
+            <p style="margin:0 0 1rem;">{brand.reviewConclusion}</p>
+            <div class="spec-label">资料来源与核验记录</div>
+            <ul class="clean-list">
+              {
+                brand.dataSources.map((src) => (
+                  <li>
+                    {src.label}（核验日期：<span class="tabular">{src.checkedAt}</span>）
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="disclosure-foot">{brand.commercialDisclosure}</p>
+          </div>
+
+          {
+            relatedBrands.length > 0 && (
+              <div style="margin-top:1.5rem;">
+                <h3>相关品牌对比</h3>
+                <div class="grid-3" style="margin-top:0.85rem;">
+                  {relatedBrands.map((rb) => (
+                    <a href={`/brands/${rb.slug}/`} class="card card-interactive">
+                      <strong>{rb.name}</strong>
+                      <p style="margin:0.35rem 0 0;font-size:0.84rem;">{rb.brandPositioning}</p>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+        </section>
+      </div>
+
+      <!-- 右侧吸顶目录 -->
+      <aside class="profile-sidebar" aria-label="档案目录">
+        <div class="card sticky-toc">
+          <div class="spec-label">品牌档案导航（20 项结构）</div>
+          <ul class="toc-list">
+            {
+              sections.map((s) => (
+                <li>
+                  <a href={`#${s.id}`}>{s.label}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<style>
+  .brand-profile-page {
+    padding: 2rem 0 3.5rem;
+  }
+  .profile-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (min-width: 1080px) {
+    .profile-layout {
+      grid-template-columns: minmax(0, 1fr) 250px;
+    }
+  }
+  .profile-sidebar {
+    display: none;
+  }
+  @media (min-width: 1080px) {
+    .profile-sidebar {
+      display: block;
+      position: sticky;
+      top: calc(var(--header-height) + 1.25rem);
+    }
+  }
+  .badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+  }
+  .profile-en {
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    margin: 0.25rem 0 0.85rem;
+  }
+  .profile-lead {
+    font-size: 0.96rem;
+    margin-bottom: 0.9rem;
+  }
+  .positioning-box {
+    background-color: var(--bg-subtle);
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+  .entry-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .profile-section {
+    margin-top: 2.25rem;
+    scroll-margin-top: calc(var(--header-height) + 1.25rem);
+  }
+  .profile-section h2 {
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .section-sub {
+    font-size: 0.88rem;
+    margin-bottom: 1rem;
+  }
+  .spec-label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 0.45rem;
+  }
+  .spec-value {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-primary);
+  }
+  .clean-list {
+    margin: 0.5rem 0 0;
+    padding-left: 1.2rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+  .clean-list li {
+    margin-bottom: 0.4rem;
+  }
+  .disclosure-foot {
+    margin: 1rem 0 0;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+  }
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+  }
+  .toc-list a {
+    color: var(--ink-secondary);
+  }
+  .toc-list a:hover {
+    color: var(--accent-pine);
+  }
+</style>

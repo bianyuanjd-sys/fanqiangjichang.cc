@@ -1,0 +1,226 @@
+---
+import { SITE } from '@data/site';
+import { getPublishedBrandsSortedByDisplay } from '@data/brands';
+import BrandLogo from './BrandLogo.astro';
+
+const year = new Date().getFullYear();
+const brands = getPublishedBrandsSortedByDisplay();
+---
+
+<footer class="vp-footer">
+  <div class="vp-footer-inner">
+    <div class="vp-footer-grid">
+      <!-- 第一栏：品牌介绍 -->
+      <div class="vp-footer-col">
+        <a href="/" aria-label="墙外机场首页">
+          <BrandLogo />
+        </a>
+        <p class="vp-footer-desc">
+          <strong>{SITE.name}（{SITE.englishName}）</strong>专注中文机场推荐、机场排行榜、机场品牌深度评测、套餐价格静态对比及网络代理技术知识整理，坚持事实与观点分离、透明披露商业关系。
+        </p>
+        <p class="vp-footer-update tabular">最后更新：{SITE.lastUpdatedDisplay}</p>
+        <div class="vp-footer-trust-inline">
+          <a href="/about/">关于我们</a> ·
+          <a href="/review-methodology/">评测方法</a> ·
+          <a href="/editorial-policy/">编辑原则</a> ·
+          <a href="/contact/">联系我们</a>
+        </div>
+      </div>
+
+      <!-- 第二栏：核心栏目 -->
+      <div class="vp-footer-col">
+        <div class="vp-footer-title">核心栏目</div>
+        <ul class="vp-footer-links">
+          <li><a href="/recommend/">机场推荐（2026年12月）</a></li>
+          <li><a href="/ranking/">机场排行榜与汇总目录</a></li>
+          <li><a href="/brands/">机场品牌深度评测</a></li>
+          <li><a href="/plans/">套餐价格静态比较</a></li>
+          <li><a href="/knowledge/">机场知识库</a></li>
+          <li><a href="/knowledge/clash-verge-rev-guide/">客户端教程（Clash / 小火箭）</a></li>
+          <li><a href="/faq/">常见问题（80 条 FAQ）</a></li>
+          <li><a href="/guides/">机场选购指南</a></li>
+        </ul>
+      </div>
+
+      <!-- 第三栏：机场品牌推荐（统一全站顺序，边缘节点第一） -->
+      <div class="vp-footer-col">
+        <div class="vp-footer-title">机场品牌推荐（全站统一顺序）</div>
+        <ol class="vp-footer-brands">
+          {brands.map((b) => (
+            <li>
+              <span class="fb-rank tabular">{String(b.displayOrder).padStart(2, '0')}</span>
+              <a href={`/brands/${b.slug}/`} class="fb-name">
+                {b.name}
+                {b.displayOrder === 1 && <span class="fb-badge">全站主推</span>}
+              </a>
+              <a
+                href={b.promotionUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow sponsored"
+                class="fb-go"
+              >
+                官网 ↗
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+
+    <div class="vp-footer-bottom">
+      <p>
+        <strong>商业推广披露与网站声明：</strong>
+        本站部分机场注册入口包含推广返佣链接（已标注 <code>nofollow sponsored</code>）。全站推荐展示顺序由统一配置控制（首位推荐：边缘节点 EdgeNova），与客观条款核验严格分开；所有价格、流量配额与优惠码请以服务商实时结算页为准，本站不对任何第三方服务连续性提供担保。
+      </p>
+      <p class="tabular">
+        © {year} {SITE.name} ({SITE.englishName}) · 最后更新：{SITE.lastUpdatedDisplay} ·
+        <a href="/disclosure/">商业披露</a> ·
+        <a href="/privacy/">隐私政策</a> ·
+        <a href="/disclaimer/">免责声明</a> ·
+        <a href="/terms/">使用条款</a> ·
+        <a href="/contact/">联系我们</a> ·
+        <a href="/rss.xml">RSS</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .vp-footer {
+    border-top: 1px solid var(--vp-c-divider);
+    background-color: var(--vp-c-bg);
+    padding: 44px 0 32px;
+    font-size: 13.5px;
+    color: var(--vp-c-text-2);
+  }
+  .vp-footer-inner {
+    max-width: var(--vp-nav-max-width);
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  @media (min-width: 768px) {
+    .vp-footer-inner {
+      padding: 0 28px;
+    }
+  }
+  .vp-footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--vp-c-divider);
+  }
+  @media (min-width: 900px) {
+    .vp-footer-grid {
+      grid-template-columns: 1.2fr 0.85fr 1.35fr;
+      gap: 36px;
+    }
+  }
+  .vp-footer-desc {
+    margin: 12px 0 10px;
+    line-height: 1.7;
+    max-width: 40ch;
+  }
+  .vp-footer-update {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: var(--vp-c-brand-1);
+    font-weight: 600;
+  }
+  .vp-footer-trust-inline {
+    font-size: 13px;
+    color: var(--vp-c-text-3);
+  }
+  .vp-footer-trust-inline a {
+    color: var(--vp-c-text-2);
+    font-weight: 500;
+  }
+  .vp-footer-trust-inline a:hover {
+    color: var(--vp-c-brand-1);
+  }
+  .vp-footer-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--vp-c-dark);
+    margin-bottom: 12px;
+  }
+  .vp-footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .vp-footer-links a {
+    color: var(--vp-c-text-2);
+  }
+  .vp-footer-links a:hover {
+    color: var(--vp-c-brand-1);
+    text-decoration: underline;
+  }
+  .vp-footer-brands {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px 16px;
+  }
+  @media (min-width: 560px) {
+    .vp-footer-brands {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .vp-footer-brands li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .fb-rank {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--vp-c-brand-1);
+    width: 18px;
+    flex-shrink: 0;
+  }
+  .fb-name {
+    color: var(--vp-c-text-1);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .fb-name:hover {
+    color: var(--vp-c-brand-1);
+  }
+  .fb-badge {
+    font-size: 10px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background-color: var(--vp-c-brand-1);
+    color: #ffffff;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .fb-go {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--vp-c-text-3);
+    white-space: nowrap;
+  }
+  .fb-go:hover {
+    color: var(--vp-c-brand-1);
+  }
+  .vp-footer-bottom {
+    padding-top: 18px;
+    font-size: 12.5px;
+    color: var(--vp-c-text-3);
+    line-height: 1.7;
+  }
+  .vp-footer-bottom p {
+    margin: 0 0 6px;
+  }
+</style>

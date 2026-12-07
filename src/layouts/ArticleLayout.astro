@@ -1,0 +1,252 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb, { type BreadcrumbItem } from '@components/Breadcrumb.astro';
+import ArticleSidebar from '@components/ArticleSidebar.astro';
+import ArticleTOC, { type TocItem } from '@components/ArticleTOC.astro';
+import BrandPromotionList from '@components/BrandPromotionList.astro';
+import FAQSection from '@components/FAQSection.astro';
+import { SITE } from '@data/site';
+
+interface SourceItem {
+  label: string;
+  url?: string;
+}
+
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface RelatedItem {
+  title: string;
+  href: string;
+  category: string;
+}
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  description: string;
+  category?: string;
+  articleType?: 'recommend' | 'review' | 'tutorial' | 'encyclopedia' | 'troubleshooting' | 'guide';
+  pubDate?: string;
+  updatedDate?: string;
+  author?: string;
+  readingTime?: string;
+  tags?: string[];
+  headings?: TocItem[];
+  breadcrumbs?: BreadcrumbItem[];
+  sources?: SourceItem[];
+  faqs?: FaqItem[];
+  related?: RelatedItem[];
+  showLeftRail?: boolean;
+  showBottomPromoOnNarrow?: boolean;
+  noindex?: boolean;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  subtitle,
+  description,
+  category,
+  pubDate,
+  updatedDate = SITE.lastUpdated,
+  author = SITE.author,
+  readingTime,
+  tags = [],
+  headings = [],
+  breadcrumbs = [],
+  sources = [],
+  faqs = [],
+  related = [],
+  showLeftRail = true,
+  showBottomPromoOnNarrow = true,
+  noindex = false,
+  structuredData,
+} = Astro.props;
+
+const formatZhDate = (iso: string) => {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[1]}年${Number(m[2])}月${Number(m[3])}日` : iso;
+};
+const baseSchemas: Record<string, unknown>[] = [];
+if (pubDate) {
+  baseSchemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    author: { '@type': 'Organization', name: author },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    datePublished: pubDate,
+    dateModified: updatedDate,
+    mainEntityOfPage: new URL(Astro.url.pathname, SITE.url).toString(),
+  });
+}
+if (faqs.length > 0) {
+  baseSchemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+  });
+}
+if (structuredData) {
+  if (Array.isArray(structuredData)) baseSchemas.push(...structuredData);
+  else baseSchemas.push(structuredData);
+}
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  ogType={pubDate ? 'article' : 'website'}
+  noindex={noindex}
+  structuredData={baseSchemas.length > 0 ? baseSchemas : undefined}
+>
+  <div class:list={['vp-shell', { 'has-left-rail': showLeftRail }]}>
+    {showLeftRail && <ArticleSidebar />}
+
+    <article class="vp-main-column vp-doc">
+      <ArticleTOC items={headings} mode="mobile" />
+      {breadcrumbs.length > 0 && <Breadcrumb items={breadcrumbs} />}
+
+      <header class="vp-page-head">
+        <h1 class="vp-doc-title">{title}</h1>
+        {subtitle && <p class="vp-doc-subtitle">{subtitle}</p>}
+
+        <div class="vp-meta-bar">
+          {category && <span class="vp-tag">{category}</span>}
+          {tags.slice(0, 4).map((t) => <span class="vp-tag vp-tag-muted">#{t}</span>)}
+          <span class="vp-meta-item">编辑：{author}</span>
+          {pubDate && <span class="vp-meta-item tabular">发布：{formatZhDate(pubDate)}</span>}
+          <span class="vp-meta-item tabular" style="color:var(--vp-c-brand-2);font-weight:600;">最后更新：{formatZhDate(updatedDate)}</span>
+          {readingTime && <span class="vp-meta-item">阅读：约 {readingTime}</span>}
+        </div>
+      </header>
+
+      <slot />
+
+      {faqs.length > 0 && <FAQSection title="本文常见问题（FAQ）" items={faqs} />}
+
+      {
+        sources.length > 0 && (
+          <section class="vp-sources" id="sources">
+            <h2>参考资料与核验依据</h2>
+            <ul>
+              {sources.map((src) => (
+                <li>
+                  {src.url ? (
+                    <a href={src.url} target="_blank" rel="noopener noreferrer nofollow">{src.label}</a>
+                  ) : (
+                    <span>{src.label}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      {
+        related.length > 0 && (
+          <section class="vp-related">
+            <h2>相关延伸阅读</h2>
+            <ul class="vp-related-list">
+              {related.map((item) => (
+                <li>
+                  <span class="vp-tag vp-tag-muted">{item.category}</span>
+                  <a href={item.href}>{item.title}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
+      <!-- 窄屏可展开品牌推荐面板（<1360px，不遮挡正文阅读） -->
+      {
+        showLeftRail && showBottomPromoOnNarrow && (
+          <details class="vp-narrow-bottom-rail">
+            <summary class="vp-narrow-rail-toggle">
+              <span>展开推荐机场品牌目录（#1 边缘节点等 12 家）</span>
+              <span>▾</span>
+            </summary>
+            <div style="margin-top:12px;">
+              <BrandPromotionList variant="rail" title="推荐机场快捷直达（12 家）" />
+            </div>
+          </details>
+        )
+      }
+    </article>
+
+    <ArticleTOC items={headings} mode="aside" />
+  </div>
+</BaseLayout>
+
+<style>
+  .vp-page-head {
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--vp-c-divider);
+  }
+  .vp-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--vp-c-text-3);
+  }
+  .vp-meta-item {
+    color: var(--vp-c-text-3);
+  }
+  .vp-related-list {
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+    display: grid;
+    gap: 8px;
+  }
+  .vp-related-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 8px;
+    background-color: var(--vp-c-bg-soft);
+  }
+  .vp-narrow-bottom-rail {
+    margin-top: 28px;
+    display: block;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background-color: var(--vp-c-bg-safe);
+  }
+  .vp-narrow-rail-toggle {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--vp-c-brand-2);
+  }
+  .vp-narrow-rail-toggle::-webkit-details-marker {
+    display: none;
+  }
+  @media (min-width: 1360px) {
+    .vp-narrow-bottom-rail {
+      display: none;
+    }
+  }
+</style>

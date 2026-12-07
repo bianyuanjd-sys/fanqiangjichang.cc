@@ -1,0 +1,19 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import ReviewMethodology from '@components/ReviewMethodology.astro';
+import RiskDisclosure from '@components/RiskDisclosure.astro';
+---
+
+<ArticleLayout
+  title="评测方法与排行榜核验标准"
+  description="详解墙外机场（QIANGWAI AIRPORT）如何核验机场品牌资料、区分商业展示位与客观筛选逻辑。"
+  category="评测方法"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '评测方法' }]}
+  headings={[
+    { depth: 2, slug: 'review-methodology', text: '7 项核心核验维度与局限' },
+    { depth: 2, slug: 'disclosure-section', text: '商业披露与风险说明' },
+  ]}
+>
+  <ReviewMethodology />
+  <RiskDisclosure />
+</ArticleLayout>

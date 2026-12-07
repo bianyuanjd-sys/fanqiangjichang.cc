@@ -1,0 +1,159 @@
+---
+import {
+  formatMissing,
+  getLowestExplicitMonthlyPrice,
+  VERIFICATION_LABELS,
+  type BrandRecord,
+} from '@data/brands/schema';
+
+interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+const lowestMonthly = getLowestExplicitMonthlyPrice(brand);
+const hasPromo = Boolean(brand.promotionUrl);
+const outboundUrl = brand.promotionUrl || brand.registrationUrl || brand.officialWebsite;
+const outboundLabel = hasPromo ? '推广注册入口' : brand.officialWebsite ? '官方网站' : '';
+---
+
+<article class="card card-interactive brand-card">
+  <div class="brand-card-top">
+    <div class="brand-identity">
+      {
+        brand.logo ? (
+          <img src={brand.logo} alt={`${brand.name} Logo`} class="brand-avatar" width="42" height="42" />
+        ) : (
+          <div class="brand-avatar brand-monogram" aria-hidden="true">
+            {brand.name.slice(0, 1)}
+          </div>
+        )
+      }
+      <div>
+        <h3 class="brand-title">{brand.name}</h3>
+        <div class="brand-en tabular">{brand.englishName}</div>
+      </div>
+    </div>
+    <span class:list={['badge', brand.verificationStatus === 'verified' ? 'badge-pine' : 'badge-gold']}>
+      {VERIFICATION_LABELS[brand.verificationStatus]}
+    </span>
+  </div>
+
+  <p class="brand-desc">{brand.description}</p>
+
+  <dl class="brand-specs">
+    <div>
+      <dt>最低明确月付</dt>
+      <dd class="tabular">
+        {lowestMonthly !== null ? `¥${lowestMonthly} / 月` : <span class="missing-value">待核实</span>}
+      </dd>
+    </div>
+    <div>
+      <dt>月流量与倍率</dt>
+      <dd>
+        {formatMissing(brand.traffic)} · {formatMissing(brand.trafficMultiplier)}
+      </dd>
+    </div>
+    <div>
+      <dt>线路资料</dt>
+      <dd>{formatMissing(brand.routeInformation.type)}</dd>
+    </div>
+    <div>
+      <dt>适用场景</dt>
+      <dd>{brand.suitableUsers.length > 0 ? brand.suitableUsers.slice(0, 2).join('、') : '待核实'}</dd>
+    </div>
+  </dl>
+
+  <div class="brand-actions">
+    <a href={`/brands/${brand.slug}/`} class="btn btn-primary btn-sm">深度评测与档案</a>
+    {
+      outboundUrl && outboundLabel && (
+        <a
+          href={outboundUrl}
+          target="_blank"
+          rel={`noopener noreferrer nofollow${hasPromo ? ' sponsored' : ''}`}
+          class="btn btn-secondary btn-sm"
+        >
+          {outboundLabel}
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .brand-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+  .brand-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .brand-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .brand-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    object-fit: contain;
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-subtle);
+    flex-shrink: 0;
+  }
+  .brand-monogram {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--accent-pine);
+    font-size: 1.15rem;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 1.06rem;
+  }
+  .brand-en {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+  .brand-desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.62;
+  }
+  .brand-specs {
+    margin: 0;
+    padding: 0.8rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-subtle);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem 0.9rem;
+    font-size: 0.82rem;
+  }
+  .brand-specs dt {
+    color: var(--ink-muted);
+    font-size: 0.74rem;
+    margin-bottom: 0.15rem;
+  }
+  .brand-specs dd {
+    margin: 0;
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+  .brand-actions {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<span class="brand-lockup">
+  <svg
+    width={compact ? 32 : 36}
+    height={compact ? 32 : 36}
+    viewBox="0 0 40 40"
+    fill="none"
+    aria-hidden="true"
+  >
+    <rect width="40" height="40" rx="10" fill="#30343B" />
+    <rect x="8" y="8" width="24" height="24" rx="4" stroke="#E7E5DF" stroke-opacity="0.22" stroke-width="1.2" />
+    <path d="M13 20H27M20 13V27" stroke="#E7E5DF" stroke-opacity="0.25" stroke-width="1.2" />
+    <path
+      d="M12.5 25.5L18.5 19.5L22.5 22.5L28 13.5"
+      stroke="#D97736"
+      stroke-width="2.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <circle cx="12.5" cy="25.5" r="2.2" fill="#F7F6F2" />
+    <circle cx="18.5" cy="19.5" r="2.2" fill="#F7F6F2" />
+    <circle cx="28" cy="13.5" r="3" fill="#D97736" stroke="#F7F6F2" stroke-width="1.4" />
+  </svg>
+  <span class="brand-text">
+    <span class="brand-name">墙外机场</span>
+    <span class:list={['brand-sub', { 'is-compact': compact }]}>QIANGWAI AIRPORT</span>
+  </span>
+</span>
+
+<style>
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.1;
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .brand-name {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--vp-c-text-1);
+    letter-spacing: 0.02em;
+  }
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--vp-c-text-2);
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+  .brand-sub.is-compact {
+    font-size: 9px;
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('knowledge');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const allKnowledge = await getCollection('knowledge');
+const related = allKnowledge
+  .filter((k) => k.id !== entry.id)
+  .slice(0, 4)
+  .map((k) => ({
+    title: k.data.title,
+    href: `/knowledge/${k.id}/`,
+    category: k.data.category,
+  }));
+---
+
+<ArticleLayout
+  title={entry.data.title}
+  subtitle={entry.data.subtitle}
+  description={entry.data.description}
+  category={entry.data.category}
+  articleType={entry.data.articleType}
+  pubDate={entry.data.pubDate}
+  updatedDate={entry.data.updatedDate}
+  author={entry.data.author}
+  readingTime={entry.data.readingTime}
+  tags={entry.data.tags}
+  headings={headings}
+  sources={entry.data.sources}
+  faqs={entry.data.faqs}
+  related={related}
+  breadcrumbs={[
+    { label: '首页', href: '/' },
+    { label: '知识库', href: '/knowledge/' },
+    { label: entry.data.title },
+  ]}
+>
+  <Content />
+</ArticleLayout>

@@ -1,0 +1,45 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import PlanMatrix from '@components/PlanMatrix.astro';
+import PaymentChecklist from '@components/PaymentChecklist.astro';
+import TrialAndDiscount from '@components/TrialAndDiscount.astro';
+import RiskDisclosure from '@components/RiskDisclosure.astro';
+
+const tocItems = [
+  { depth: 2, slug: 'plan-matrix-section', text: '全站五周期套餐价格对比' },
+  { depth: 2, slug: 'period-guide', text: '五大付款周期选购对照' },
+  { depth: 2, slug: 'payment-checklist', text: '付款前核对清单' },
+  { depth: 2, slug: 'trial-discount', text: '优惠与试用说明' },
+  { depth: 2, slug: 'disclosure-section', text: '推广披露与风险说明' },
+];
+---
+
+<ArticleLayout
+  title="2026年12月机场套餐与价格对比（月付 / 年付 / 不限时流量套餐）"
+  subtitle="统一读取12家机场套餐数据库，按月付→季付→半年付→年付→一次性不限时流量静态分列，严禁将年付折算价冒充月付价。"
+  description="2026年12月机场套餐价格对比：完整展示12家机场的月付、季付、半年付、年付及不限时流量套餐与优惠码。"
+  category="机场套餐与价格"
+  tags={['机场套餐价格对比', '机场价格', '机场年付套餐', '机场不限时流量套餐']}
+  pubDate="2026-12-06"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '套餐价格' }]}
+  headings={tocItems}
+>
+  <section id="plan-matrix-section">
+    <h2 class="no-top-rule">全站五周期静态套餐对比表</h2>
+    <PlanMatrix />
+  </section>
+
+  <section id="period-guide">
+    <h2>五大付款周期选购对照</h2>
+    <ul>
+      <li><strong>月付套餐：</strong>沉没成本最低，所有新手首次验证任何品牌的首选周期。</li>
+      <li><strong>季付 / 半年付套餐：</strong>通过月付确认本地宽带晚高峰稳定后再考虑升级。</li>
+      <li><strong>年付套餐：</strong>仅适用于长期稳定运行且自己已实测数月的成熟品牌，新手切勿首单买年付。</li>
+      <li><strong>一次性流量包：</strong>流量不按月清零，最适合月均消耗低于 25GB 的轻度用户或作为主力机场备用线路。</li>
+    </ul>
+  </section>
+
+  <PaymentChecklist />
+  <TrialAndDiscount />
+  <RiskDisclosure />
+</ArticleLayout>

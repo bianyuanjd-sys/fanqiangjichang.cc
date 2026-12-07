@@ -1,0 +1,156 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import { FAQ_CATEGORIES, FAQ_ITEMS } from '@data/faq';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.slice(0, 30).map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+
+const tocItems = FAQ_CATEGORIES.map((c, idx) => ({
+  depth: 2,
+  slug: `cat-${c.id}`,
+  text: `${idx + 1}. ${c.label}`,
+}));
+---
+
+<ArticleLayout
+  title="机场常见问题（FAQ）：机场选购、套餐价格、订阅导入与客户端使用指南"
+  subtitle={`独立 FAQ 问答中心：覆盖 9 大分类共 ${FAQ_ITEMS.length} 条独立准确解答，支持实时关键词搜索与分类筛选。`}
+  description="墙外机场独立 FAQ 问答中心：覆盖机场基础、购买核查、套餐价格、品牌评测、SSR、Clash、Shadowrocket、线路协议与网络排障共 80 条问答。"
+  category="FAQ 中心"
+  tags={['机场常见问题', '机场套餐如何选择', '机场订阅导入', '80条FAQ']}
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: 'FAQ 常见问题' }]}
+  headings={tocItems}
+  structuredData={faqSchema}
+>
+  <div class="faq-filter-bar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <label for="faqSearchInput" class="sr-only">搜索 FAQ 问题或关键词</label>
+      <input
+        id="faqSearchInput"
+        type="search"
+        class="vp-input"
+        style="flex:1;min-width:220px;"
+        placeholder="输入关键词即时检索（如：流量倍率、月付、TUN、Shadowrocket、IEPL、超时）..."
+      />
+      <span id="faqMatchCount" class="tabular" style="font-size:13px;color:var(--vp-c-text-3);">
+        共 {FAQ_ITEMS.length} 条
+      </span>
+    </div>
+
+    <div class="vp-tab-bar" role="tablist" aria-label="FAQ 分类筛选" style="margin-bottom:0;">
+      <button type="button" class="vp-tab-btn is-active" data-faq-cat="all">
+        全部分类 ({FAQ_ITEMS.length})
+      </button>
+      {
+        FAQ_CATEGORIES.map((cat) => {
+          const count = FAQ_ITEMS.filter((i) => i.category === cat.id).length;
+          return (
+            <button type="button" class="vp-tab-btn" data-faq-cat={cat.id}>
+              {cat.label} ({count})
+            </button>
+          );
+        })
+      }
+    </div>
+  </div>
+
+  <div id="faqListRoot">
+    {
+      FAQ_CATEGORIES.map((cat, idx) => {
+        const items = FAQ_ITEMS.filter((i) => i.category === cat.id);
+        return (
+          <section data-faq-group={cat.id} id={`cat-${cat.id}`}>
+            <h2>{idx + 1}. {cat.label}</h2>
+            <p style="font-size:13.5px;color:var(--vp-c-text-2);margin:-8px 0 12px;">{cat.description}</p>
+            {items.map((item) => (
+              <details
+                class="faq-item"
+                data-faq-entry
+                data-category={item.category}
+                data-text={`${item.question} ${item.answer}`.toLowerCase()}
+              >
+                <summary>{item.question}</summary>
+                <div class="faq-body">
+                  <p style="margin:0 0 6px;">{item.answer}</p>
+                  {item.relatedHref && item.relatedLabel && (
+                    <a href={item.relatedHref} style="font-size:13.5px;font-weight:600;">
+                      相关教程：{item.relatedLabel} →
+                    </a>
+                  )}
+                </div>
+              </details>
+            ))}
+          </section>
+        );
+      })
+    }
+
+    <div id="faqNoResult" class="vp-notice" hidden>
+      未找到匹配的 FAQ 问答，请尝试缩短关键词或切换为「全部分类」。
+    </div>
+  </div>
+</ArticleLayout>
+
+<script>
+  const searchInput = document.getElementById('faqSearchInput') as HTMLInputElement | null;
+  const countEl = document.getElementById('faqMatchCount');
+  const noResultEl = document.getElementById('faqNoResult');
+  const catButtons = document.querySelectorAll<HTMLButtonElement>('[data-faq-cat]');
+  const entries = document.querySelectorAll<HTMLElement>('[data-faq-entry]');
+  const groups = document.querySelectorAll<HTMLElement>('[data-faq-group]');
+
+  let activeCat = 'all';
+
+  function filterFaqs() {
+    const query = (searchInput?.value || '').trim().toLowerCase();
+    let visible = 0;
+
+    entries.forEach((el) => {
+      const cat = el.dataset.category || '';
+      const text = el.dataset.text || '';
+      const show = (activeCat === 'all' || cat === activeCat) && (!query || text.includes(query));
+      el.hidden = !show;
+      if (show) visible += 1;
+    });
+
+    groups.forEach((group) => {
+      const count = group.querySelectorAll('[data-faq-entry]:not([hidden])').length;
+      group.hidden = count === 0;
+    });
+
+    if (countEl) countEl.textContent = `匹配 ${visible} 条`;
+    if (noResultEl) noResultEl.hidden = visible > 0;
+  }
+
+  catButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCat = btn.dataset.faqCat || 'all';
+      catButtons.forEach((b) => {
+        const isCurrent = b === btn;
+        b.classList.toggle('is-active', isCurrent);
+        b.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+      });
+      filterFaqs();
+    });
+  });
+
+  searchInput?.addEventListener('input', filterFaqs);
+  searchInput?.addEventListener('change', filterFaqs);
+</script>
+
+<style>
+  .faq-filter-bar {
+    padding: 14px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: 10px;
+    background-color: var(--vp-c-bg-soft);
+    margin-bottom: 16px;
+  }
+</style>

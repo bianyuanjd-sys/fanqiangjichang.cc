@@ -1,0 +1,119 @@
+---
+import {
+  BILLING_PERIOD_LABELS,
+  BILLING_PERIOD_ORDER,
+  getPlansGroupedByPeriod,
+} from '@data/plans';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const grouped = getPlansGroupedByPeriod();
+---
+
+<div class="plan-matrix" data-plan-matrix>
+  <p style="font-size:14px;color:var(--vp-c-text-2);margin:0 0 10px;">
+    严格按 <strong>月付 → 季付 → 半年付 → 年付 → 一次性</strong> 静态分列，同周期内按全站统一推荐顺序展示（边缘节点首位），严禁将年付折算月均价冒充月付价，不提供智能套餐推荐。
+  </p>
+
+  <div class="vp-tab-bar" role="tablist" aria-label="按付款周期切换套餐表">
+    {
+      BILLING_PERIOD_ORDER.map((period, idx) => (
+        <button
+          type="button"
+          role="tab"
+          aria-selected={idx === 0 ? 'true' : 'false'}
+          class:list={['vp-tab-btn', { 'is-active': idx === 0 }]}
+          data-period-tab={period}
+        >
+          {BILLING_PERIOD_LABELS[period]} ({grouped[period].length})
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    BILLING_PERIOD_ORDER.map((period, idx) => {
+      const rows = compact ? grouped[period].slice(0, 12) : grouped[period];
+      return (
+        <div id={period} class="period-panel" data-period-panel={period} hidden={idx !== 0}>
+          <div class="vp-table-wrap">
+            <table class="vp-table" style="min-width:840px;">
+              <thead>
+                <tr>
+                  <th>品牌</th>
+                  <th>套餐名称</th>
+                  <th>明确标价（CNY）</th>
+                  <th>周期流量</th>
+                  <th>流量倍率</th>
+                  <th>线路类型</th>
+                  <th>优惠码</th>
+                  <th>官方入口</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((plan) => (
+                  <tr>
+                    <td style="white-space:nowrap;">
+                      <strong>
+                        <a href={`/brands/${plan.brandSlug}/`}>
+                          #{plan.brandOrder} {plan.brandName}
+                        </a>
+                      </strong>
+                    </td>
+                    <td style="white-space:nowrap;">{plan.name}</td>
+                    <td class="tabular" style="white-space:nowrap;">
+                      <strong>{plan.priceCny !== null ? `¥${plan.priceCny}` : '以官网为准'}</strong>
+                    </td>
+                    <td style="white-space:nowrap;">{plan.trafficLabel}</td>
+                    <td>{plan.trafficMultiplier}</td>
+                    <td>{plan.routeType}</td>
+                    <td style="white-space:nowrap;">
+                      {plan.promoCode ? <code>{plan.promoCode}</code> : '—'}
+                    </td>
+                    <td style="white-space:nowrap;">
+                      {plan.promotionUrl ? (
+                        <a
+                          href={plan.promotionUrl}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow sponsored"
+                        >
+                          官方注册 ↗
+                        </a>
+                      ) : (
+                        <a href={`/brands/${plan.brandSlug}/`}>查看详情</a>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    })
+  }
+</div>
+
+<script>
+  document.querySelectorAll('[data-plan-matrix]').forEach((root) => {
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[data-period-tab]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-period-panel]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.periodTab;
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          if (p.dataset.periodPanel === key) p.removeAttribute('hidden');
+          else p.setAttribute('hidden', '');
+        });
+      });
+    });
+  });
+</script>

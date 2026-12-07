@@ -1,0 +1,51 @@
+---
+import { getPublishedBrandsSortedByDisplay } from '@data/brands';
+
+const allBrands = getPublishedBrandsSortedByDisplay();
+---
+
+<section id="trial-discount">
+  <h2>优惠与试用说明（12 家已核实优惠码）</h2>
+  <p style="font-size:14.5px;color:var(--vp-c-text-2);">
+    下表汇总 12 家已核实品牌的优惠码、适用说明与试用政策。优惠活动可能随官网调整，下单付款前请在结算页核对折后实付金额。
+  </p>
+
+  <div class="vp-table-wrap">
+    <table class="vp-table" style="min-width:740px;">
+      <thead>
+        <tr>
+          <th>品牌</th>
+          <th>试用条件</th>
+          <th>优惠码</th>
+          <th>优惠说明与适用套餐</th>
+          <th>订单核验入口</th>
+        </tr>
+      </thead>
+      <tbody>
+        {allBrands.map((b) => (
+          <tr>
+            <td style="white-space:nowrap;"><strong>{b.displayOrder}. {b.name}</strong></td>
+            <td style="white-space:nowrap;">{b.trialPolicy || '无免费试用'}</td>
+            <td style="white-space:nowrap;">{b.promoCode ? <code>{b.promoCode}</code> : '—'}</td>
+            <td>{b.promoNote || '以官网结算页为准'}</td>
+            <td style="white-space:nowrap;">
+              <a href={b.promotionUrl} target="_blank" rel="noopener noreferrer nofollow sponsored">
+                官网核验 ↗
+              </a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="vp-notice" id="ios-guide-box">
+    <div class="vp-notice-title">iOS / iPadOS 客户端与订阅说明</div>
+    <p style="margin:0;">
+      iPhone / iPad 用户使用机场前需提前准备海外区 App Store 账号并获取正版 <strong>Shadowrocket（小火箭）</strong>，切勿在系统 iCloud 登录来路不明的共享账号。
+      完整安装、订阅导入与“配置模式”分流教程请查看：
+      <a href="/knowledge/shadowrocket-ios-guide/"><strong>《Shadowrocket（小火箭）iOS 完整教程》 →</strong></a>
+      · 桌面端请查看 <a href="/knowledge/clash-verge-rev-guide/">《Clash Verge Rev 教程》</a>。
+    </p>
+  </div>
+</section>

@@ -1,0 +1,73 @@
+---
+import { getPublishedBrandsSortedByDisplay } from '@data/brands';
+import { getLowestExplicitMonthlyPrice, type BrandRecord } from '@data/brands/schema';
+
+interface Props {
+  brands?: BrandRecord[];
+  title?: string;
+}
+
+const {
+  brands = getPublishedBrandsSortedByDisplay(),
+  title = '机场快速对比表',
+} = Astro.props;
+---
+
+<section id="airport-comparison">
+  <h2>{title}</h2>
+  <p style="font-size:14.5px;color:var(--vp-c-text-2);">
+    下表统一读取品牌数据库全部 {brands.length} 家已核实品牌。最低套餐仅统计明确月付价（不以年付月均价冒充），优惠码可直接于结算页核验使用。
+  </p>
+
+  <div class="vp-table-wrap">
+    <table class="vp-table" style="min-width:860px;">
+      <thead>
+        <tr>
+          <th>机场名称</th>
+          <th>线路资料</th>
+          <th>最低月付</th>
+          <th>试用条件</th>
+          <th>流量套餐</th>
+          <th>优惠码</th>
+          <th>特色说明</th>
+          <th>详细介绍</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          brands.map((b) => {
+            const minMonthly = getLowestExplicitMonthlyPrice(b);
+            return (
+              <tr>
+                <td style="white-space:nowrap;">
+                  <strong>
+                    {b.promotionUrl ? (
+                      <a href={b.promotionUrl} target="_blank" rel="noopener noreferrer nofollow sponsored">
+                        {b.displayOrder}. {b.name} ↗
+                      </a>
+                    ) : (
+                      `${b.displayOrder}. ${b.name}`
+                    )}
+                  </strong>
+                </td>
+                <td>{b.routeInformation.type}</td>
+                <td class="tabular" style="white-space:nowrap;">
+                  <strong>{minMonthly !== null ? `¥${minMonthly}/月` : '以官网为准'}</strong>
+                </td>
+                <td>{b.trialPolicy || '无免费试用'}</td>
+                <td>{b.traffic}</td>
+                <td style="white-space:nowrap;">
+                  {b.promoCode ? <code>{b.promoCode}</code> : '—'}
+                </td>
+                <td>{b.nodeCountLabel ? `${b.nodeCountLabel}，` : ''}{b.deviceLimit}</td>
+                <td style="white-space:nowrap;">
+                  <a href={`#brand-${b.slug}`}>本页评测</a> · <a href={`/brands/${b.slug}/`}>档案</a>
+                </td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

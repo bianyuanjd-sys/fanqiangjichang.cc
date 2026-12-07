@@ -1,0 +1,77 @@
+---
+import { getPublishedBrandsSortedByDisplay } from '@data/brands';
+import { getLowestExplicitMonthlyPrice, VERIFICATION_LABELS, type BrandRecord } from '@data/brands/schema';
+
+interface Props {
+  brands?: BrandRecord[];
+  title?: string;
+}
+
+const {
+  brands = getPublishedBrandsSortedByDisplay(),
+  title = '机场汇总表（完整目录）',
+} = Astro.props;
+---
+
+<section id="airport-directory">
+  <h2>{title}</h2>
+  <p style="font-size:14.5px;color:var(--vp-c-text-2);">
+    汇总当前已核实的全部 {brands.length} 家机场基础入口、通用订阅支持、明确月付起步价、不限时按量包与客服支持。全站主推：边缘节点，顺序由全站展示配置控制。
+  </p>
+
+  <div class="vp-table-wrap">
+    <table class="vp-table" style="min-width:860px;">
+      <thead>
+        <tr>
+          <th>序号</th>
+          <th>机场名称</th>
+          <th>官网 / 注册</th>
+          <th>通用订阅</th>
+          <th>最低月付</th>
+          <th>不限时套餐</th>
+          <th>客服支持</th>
+          <th>详情</th>
+          <th>核验状态</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          brands.map((b) => {
+            const minMonthly = getLowestExplicitMonthlyPrice(b);
+            return (
+              <tr>
+                <td class="tabular" style="text-align:center;">
+                  <span class="rank-circle">{b.displayOrder}</span>
+                </td>
+                <td style="white-space:nowrap;">
+                  <strong>{b.name}</strong>
+                </td>
+                <td style="white-space:nowrap;">
+                  <a href={b.promotionUrl} target="_blank" rel="noopener noreferrer nofollow sponsored">
+                    直达入口 ↗
+                  </a>
+                </td>
+                <td style="text-align:center;color:var(--vp-c-brand-1);font-weight:700;">
+                  {b.hasUniversalSubscription ? '✓ 支持' : '—'}
+                </td>
+                <td class="tabular" style="white-space:nowrap;">
+                  <strong>{minMonthly !== null ? `¥${minMonthly}/月` : '见官网'}</strong>
+                </td>
+                <td style="text-align:center;">
+                  {b.hasOneTimePlan ? <span class="vp-tag">✓ 支持</span> : '—'}
+                </td>
+                <td style="white-space:nowrap;">{b.supportChannel || '官网工单'}</td>
+                <td style="white-space:nowrap;">
+                  <a href={`#brand-${b.slug}`}>锚点</a> / <a href={`/brands/${b.slug}/`}>评测</a>
+                </td>
+                <td style="white-space:nowrap;">
+                  <span class="vp-tag">{VERIFICATION_LABELS[b.verificationStatus]}</span>
+                </td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+</section>

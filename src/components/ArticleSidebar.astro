@@ -1,0 +1,27 @@
+---
+import BrandPromotionList from './BrandPromotionList.astro';
+---
+
+<aside class="vp-left-rail" aria-label="左侧机场推广导航">
+  <div class="vp-left-rail-sticky">
+    <BrandPromotionList variant="rail" />
+  </div>
+</aside>
+
+<style>
+  .vp-left-rail {
+    display: none;
+  }
+  @media (min-width: 1360px) {
+    .vp-left-rail {
+      display: block;
+      width: var(--vp-rail-width);
+    }
+    .vp-left-rail-sticky {
+      position: sticky;
+      top: calc(var(--vp-nav-height) + 20px);
+      max-height: calc(100vh - var(--vp-nav-height) - 36px);
+      overflow-y: auto;
+    }
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import type { BrandRecord } from '@data/brands/schema';
+
+interface Props {
+  brand: BrandRecord;
+}
+
+const { brand } = Astro.props;
+
+const rows =
+  brand.tierRows && brand.tierRows.length > 0
+    ? brand.tierRows
+    : [
+        {
+          name: `${brand.name} 标准档位`,
+          traffic: brand.traffic,
+          monthly: brand.price.lowestExplicitMonthlyCny !== null ? `¥${brand.price.lowestExplicitMonthlyCny}` : '以官网为准',
+          quarterly: '以官网为准',
+          semiAnnual: '以官网为准',
+          annual: '以官网为准',
+          oneTime: '—',
+          notes: brand.promoCode ? `优惠码 ${brand.promoCode}` : '以官网实时订单为准',
+        },
+      ];
+---
+
+<div class="vp-table-wrap plan-table-wrap">
+  <table class="vp-table" style="min-width:740px;">
+    <thead>
+      <tr>
+        <th>套餐名称</th>
+        <th>流量</th>
+        <th>月付</th>
+        <th>季付</th>
+        <th>半年付</th>
+        <th>年付</th>
+        <th>一次性套餐</th>
+        <th>购买说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <td style="white-space:nowrap;"><strong>{row.name}</strong></td>
+            <td style="white-space:nowrap;">{row.traffic}</td>
+            <td class="tabular" style="white-space:nowrap;">{row.monthly}</td>
+            <td class="tabular" style="white-space:nowrap;">{row.quarterly}</td>
+            <td class="tabular" style="white-space:nowrap;">{row.semiAnnual}</td>
+            <td class="tabular" style="white-space:nowrap;">{row.annual}</td>
+            <td class="tabular" style="white-space:nowrap;">{row.oneTime}</td>
+            <td>{row.notes}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,32 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+---
+
+<ArticleLayout
+  title="关于墙外机场（QIANGWAI AIRPORT）"
+  description="了解墙外机场（QIANGWAI AIRPORT）的网站定位、编辑使命、数据核验原则与不虚构数据承诺。"
+  category="关于我们"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '关于我们' }]}
+  headings={[
+    { depth: 2, slug: 'positioning', text: '网站定位' },
+    { depth: 2, slug: 'mission', text: '我们解决什么问题' },
+    { depth: 2, slug: 'integrity', text: '诚信边界声明' },
+  ]}
+>
+  <h2 id="positioning" class="no-top-rule">网站定位</h2>
+  <p>
+    <strong>墙外机场（QIANGWAI AIRPORT）</strong>是一个专注于中文机场推荐、机场排行榜、品牌深度评测、套餐价格对比与网络技术知识的内容门户。我们的目标是帮助普通用户与技术从业者在信息高度不对称的代理服务市场中，看懂计费规则、协议差异与线路术语，降低选购与试错成本。
+  </p>
+
+  <h2 id="mission">我们解决什么问题</h2>
+  <ul>
+    <li><strong>打破信息黑盒</strong>：将明确月付价、流量倍率、设备数限制与退款条款统一归档于单一数据库。</li>
+    <li><strong>拒绝营销话术</strong>：严禁将年付折算月均价伪装为月付价，不将商业推广顺序包装成“客观性能第一”。</li>
+    <li><strong>补齐客户端与排错知识</strong>：系统整理 Clash Verge Rev、Mihomo、Shadowrocket、sing-box、协议与线路百科及故障排查指南。</li>
+  </ul>
+
+  <h2 id="integrity">诚信边界声明</h2>
+  <p>
+    本站坚持透明、克制的编辑立场：不虚构海外实验室团队、不编造用户数量与办公地址、不伪造未经实测的跑分截图。所有缺失信息均如实标注「待核实 / 未公开 / 待配置」。
+  </p>
+</ArticleLayout>

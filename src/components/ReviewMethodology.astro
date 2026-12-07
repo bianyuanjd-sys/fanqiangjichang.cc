@@ -1,0 +1,70 @@
+---
+interface Props {
+  title?: string;
+}
+
+const { title = '机场筛选标准、测试方法与证据说明' } = Astro.props;
+
+const criteria = [
+  { name: '品牌资料完整度', detail: '核查官网是否清晰公示套餐周期、可用流量、设备数与服务条款，避免黑盒条款。' },
+  { name: '套餐价格透明度', detail: '坚持按月付/季付/半年付/年付/一次性静态分列，严禁将年付月均价冒充月付价。' },
+  { name: '流量倍率公开程度', detail: '核对常规节点与特殊专线节点的计费倍率（1x / 1.5x / 2x / 5x），换算真实可用流量。' },
+  { name: '线路资料公开程度', detail: '区分公网直连、三网 BGP 中转与 IEPL/IPLC 专线，不把宣传语直接当作实测结论。' },
+  { name: '协议支持与演进', detail: '优先考察是否支持 Shadowsocks 2022、Trojan、VLESS REALITY 与 Hysteria2 等现代协议。' },
+  { name: '客户端兼容体验', detail: '核验是否提供 Clash Verge Rev / Mihomo / Shadowrocket / sing-box 通用标准订阅。' },
+  { name: '退款与售后机制', detail: '查验付款前是否公示退款门槛、试用政策与工单/公告维护渠道。' },
+];
+---
+
+<section id="review-methodology">
+  <h2>{title}</h2>
+  <p style="font-size:14.5px;color:var(--vp-c-text-2);">
+    本站坚持“事实与观点分离、无实测不造假”的原则。以下为本网站收录与核验机场品牌的 7 项统一筛查维度：
+  </p>
+
+  <ol class="criteria-list">
+    {criteria.map((c) => (
+      <li>
+        <strong>{c.name}：</strong>
+        <span>{c.detail}</span>
+      </li>
+    ))}
+  </ol>
+
+  <div class="vp-table-wrap">
+    <table class="vp-table">
+      <thead>
+        <tr>
+          <th>方法论要素</th>
+          <th>当前核验状态与局限说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>测试环境与时段</strong></td>
+          <td>跨境速度高度依赖本地运营商（电信/联通/移动）与晚高峰（20:00–23:00）负载。未在统一多运营商环境完成持续采样前，本站不发布“测速第一”榜单。</td>
+        </tr>
+        <tr>
+          <td><strong>资料来源</strong></td>
+          <td>来自品牌方官方注册页、公开服务条款及站长逐项核验记录；尚未核实的项目统一标注「待核实」。</td>
+        </tr>
+        <tr>
+          <td><strong>时间与局限</strong></td>
+          <td>核验日期标注于各品牌档案顶部；第三方服务商可能随时调价或变更线路，请以下单结算页实时信息为准。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .criteria-list {
+    margin: 10px 0 16px;
+    padding-left: 1.35rem;
+    font-size: 15px;
+  }
+  .criteria-list li {
+    margin-bottom: 6px;
+    line-height: 26px;
+  }
+</style>

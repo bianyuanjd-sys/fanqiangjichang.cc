@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Build & local preview artifacts
+dist/
+.astro/
+local-preview/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*

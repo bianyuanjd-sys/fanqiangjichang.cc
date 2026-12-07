@@ -1,0 +1,109 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import QuickChoice from '@components/QuickChoice.astro';
+import AirportDirectory from '@components/AirportDirectory.astro';
+import PaymentChecklist from '@components/PaymentChecklist.astro';
+import TrialAndDiscount from '@components/TrialAndDiscount.astro';
+import ReviewMethodology from '@components/ReviewMethodology.astro';
+import RiskDisclosure from '@components/RiskDisclosure.astro';
+import { getPublishedBrandsSortedByDisplay } from '@data/brands';
+import { SITE } from '@data/site';
+
+const brands = getPublishedBrandsSortedByDisplay();
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '墙外机场 2026年12月机场排行榜与完整目录',
+  url: `${SITE.url}/ranking/`,
+  numberOfItems: brands.length,
+  itemListElement: brands.map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: b.name,
+    url: `${SITE.url}/brands/${b.slug}/`,
+  })),
+};
+
+const tocItems = [
+  { depth: 2, slug: 'ranking-categories', text: '五大分类子榜入口' },
+  { depth: 2, slug: 'ranking-policy', text: '榜单评选说明与适用场景对照' },
+  { depth: 2, slug: 'quick-choice', text: '先按使用方式选' },
+  { depth: 2, slug: 'airport-directory', text: '2026年12月机场汇总表（12 家）' },
+  { depth: 2, slug: 'payment-checklist', text: '付款前核对' },
+  { depth: 2, slug: 'trial-discount', text: '优惠与试用' },
+  { depth: 2, slug: 'review-methodology', text: '测试方法与排名依据' },
+  { depth: 2, slug: 'disclosure-section', text: '推广披露与风险说明' },
+];
+---
+
+<ArticleLayout
+  title="2026年12月机场排行榜与12家机场品牌汇总目录"
+  subtitle="提供快速选择、9列完整机场汇总表、五大分类子榜（稳定 / 便宜 / 高性价比 / 月付 / IPLC与IEPL专线）、付款前核对与透明排名依据。"
+  description="2026年12月机场排行榜：建立清晰排名规则，涵盖稳定、便宜、高性价比、月付、专线五大分类目录与12家机场完整汇总表。"
+  category="2026年12月机场排行榜"
+  tags={['2026年12月机场排行榜', '机场排行榜', '机场推荐排名', '稳定机场推荐', 'IPLC专线机场']}
+  pubDate="2026-12-06"
+  updatedDate="2026-12-07"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '机场排行榜' }]}
+  headings={tocItems}
+  structuredData={itemListSchema}
+>
+  <section id="ranking-categories">
+    <h2 class="no-top-rule">按场景进入五大分类子榜</h2>
+    <div class="pill-row">
+      <a href="/ranking/stable/" class="pill-chip">稳定机场推荐</a>
+      <a href="/ranking/cheap/" class="pill-chip">便宜机场推荐</a>
+      <a href="/ranking/value/" class="pill-chip">高性价比机场</a>
+      <a href="/ranking/monthly/" class="pill-chip">月付机场推荐</a>
+      <a href="/ranking/dedicated/" class="pill-chip">IPLC/IEPL专线机场</a>
+    </div>
+    <p style="font-size:14.5px;color:var(--vp-c-text-2);">
+      所有子榜统一读取 <code>brandRecommendationOrder</code> 排序配置，<strong>边缘节点（EdgeNova）固定位于全站第一位</strong>；商业展示顺序与客观数据核验明确区分，绝不虚构速度排名。
+    </p>
+  </section>
+
+  <section id="ranking-policy">
+    <h2>榜单评选说明与适用场景对照</h2>
+    <div class="vp-table-wrap">
+      <table class="vp-table">
+        <thead>
+          <tr>
+            <th>选购需求</th>
+            <th>核心考察维度</th>
+            <th>优先参考方向</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>主力办公 / 晚高峰稳定</strong></td>
+            <td>全线 IPLC/IEPL 专线、1x 透明倍率、不限设备</td>
+            <td><a href="/brands/bianyuanjiedian/">#1 边缘节点</a>、<a href="/brands/jilianyun/">#2 极连云</a>、<a href="/brands/guangnianti/">#3 光年梯</a></td>
+          </tr>
+          <tr>
+            <td><strong>预算敏感 / 月付试错</strong></td>
+            <td>明确月付低门槛（¥15–¥22）、无强制年付</td>
+            <td><a href="/ranking/monthly/">月付机场榜</a> · <a href="/ranking/cheap/">便宜机场榜</a></td>
+          </tr>
+          <tr>
+            <td><strong>轻度使用 / 应急备用</strong></td>
+            <td>不按月清零的一次性流量包、通用客户端订阅</td>
+            <td>边缘节点 ¥168/200GB 不限时 · 极连云 ¥399/600GB 不限时（详见 <a href="/plans/">套餐价格页</a>）</td>
+          </tr>
+          <tr>
+            <td><strong>现代协议与跨服游戏</strong></td>
+            <td>VLESS/Hysteria2 支持或 IEPL 低丢包优化</td>
+            <td><a href="/brands/guangnianti/">光年梯</a>、<a href="/brands/sujie/">速界</a>、<a href="/brands/kexinyun/">可信云</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <QuickChoice />
+  <AirportDirectory title="2026年12月全站机场汇总表（共 12 家）" />
+  <PaymentChecklist />
+  <TrialAndDiscount />
+  <ReviewMethodology title="排行榜 7 项评估依据与测试方法" />
+  <RiskDisclosure />
+</ArticleLayout>

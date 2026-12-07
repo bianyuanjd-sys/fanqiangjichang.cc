@@ -1,0 +1,19 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import RiskDisclosure from '@components/RiskDisclosure.astro';
+---
+
+<ArticleLayout
+  title="商业推广披露声明"
+  description="墙外机场（QIANGWAI AIRPORT）商业合作、推广返佣链接披露原则与 rel 属性规范。"
+  category="商业披露"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '商业披露' }]}
+>
+  <RiskDisclosure />
+  <h2>外链与按钮执行规范</h2>
+  <ul>
+    <li>所有商业推广外链统一使用 <code>rel="noopener noreferrer nofollow sponsored"</code> 属性。</li>
+    <li>全站展示顺序（全站主推边缘节点及全部 12 家收录品牌）由配置控制，不将其包装为客观性能排名。</li>
+    <li>无论是否存在推广关系，所有品牌档案均如实列出「待核实」项、局限性与短周期试错建议。</li>
+  </ul>
+</ArticleLayout>

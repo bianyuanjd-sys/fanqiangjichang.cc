@@ -1,0 +1,35 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+
+const guides = (await getCollection('guides')).sort((a, b) =>
+  b.data.pubDate.localeCompare(a.data.pubDate)
+);
+
+const tocItems = guides.map((g) => ({ depth: 2, slug: `guide-${g.id}`, text: g.data.title }));
+---
+
+<ArticleLayout
+  title="2026年12月机场选购指南与避坑深度专题"
+  subtitle="每篇文章对应独立搜索意图，系统拆解稳定机场核验标准、付款前 10 项清单、流量倍率计费规则与测速判断方法。"
+  description="系统整理机场选购指南、付款前检查清单、流量倍率与套餐价格解析、靠谱稳定机场判断方法与测速指标拆解。"
+  category="机场选购指南"
+  tags={['机场使用指南', '机场套餐如何选择', '流量倍率']}
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '机场选购指南' }]}
+  headings={tocItems}
+>
+  {
+    guides.map((entry) => (
+      <section id={`guide-${entry.id}`} class="doc-index-item">
+        <h2><a href={`/guides/${entry.id}/`}>{entry.data.title}</a></h2>
+        <div class="pill-row">
+          <span class="pill-chip">{entry.data.category}</span>
+          <span class="pill-chip">更新：{entry.data.updatedDate}</span>
+          <span class="pill-chip">阅读约 {entry.data.readingTime}</span>
+          <a href={`/guides/${entry.id}/`} class="pill-chip pill-chip-primary">阅读全文 →</a>
+        </div>
+        <p>{entry.data.description}</p>
+      </section>
+    ))
+  }
+</ArticleLayout>

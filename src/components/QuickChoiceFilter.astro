@@ -1,0 +1,313 @@
+---
+import { publishedBrands } from '@data/brands';
+import {
+  BILLING_PERIOD_LABELS,
+  getLowestExplicitMonthlyPrice,
+  getMaxMonthlyTrafficGb,
+  VERIFICATION_LABELS,
+} from '@data/brands/schema';
+
+const filterPayload = publishedBrands.map((b) => ({
+  id: b.id,
+  name: b.name,
+  slug: b.slug,
+  lowestMonthly: getLowestExplicitMonthlyPrice(b),
+  maxMonthlyTraffic: getMaxMonthlyTrafficGb(b),
+  billingPeriods: b.billingPeriod,
+  devices: b.supportedDevices,
+  clients: b.clientCompatibility,
+  routeType: b.routeInformation.type,
+  isDedicated: b.routeInformation.isDedicated,
+  trafficLabel: b.traffic,
+  multiplier: b.trafficMultiplier,
+  verificationLabel: VERIFICATION_LABELS[b.verificationStatus],
+  lastVerified: b.lastVerified,
+  hasOutbound: Boolean(b.promotionUrl || b.registrationUrl || b.officialWebsite),
+  outboundUrl: b.promotionUrl || b.registrationUrl || b.officialWebsite || '',
+  isPromo: Boolean(b.promotionUrl),
+}));
+---
+
+<div class="qc-shell" id="quick-choice">
+  <div class="qc-top-bar">
+    <div>
+      <span class="badge badge-pine">真实数据库实时筛选</span>
+      <span class="qc-count tabular" id="qcResultCount">
+        当前已收录可筛选品牌：{publishedBrands.length} 家
+      </span>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" id="qcResetBtn">重置条件</button>
+  </div>
+
+  <div class="qc-filters">
+    <div>
+      <label class="field-label" for="qcBudget">月付预算上限（元）</label>
+      <select id="qcBudget" class="select-input">
+        <option value="all">不限预算</option>
+        <option value="15">15 元以内 / 月</option>
+        <option value="30">30 元以内 / 月</option>
+        <option value="50">50 元以内 / 月</option>
+        <option value="100">100 元以内 / 月</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for="qcTraffic">月流量需求（GB）</label>
+      <select id="qcTraffic" class="select-input">
+        <option value="all">不限流量</option>
+        <option value="100">100 GB 以上 / 月</option>
+        <option value="200">200 GB 以上 / 月</option>
+        <option value="500">500 GB 以上 / 月</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for="qcPeriod">付款周期</label>
+      <select id="qcPeriod" class="select-input">
+        <option value="all">不限周期</option>
+        <option value="monthly">{BILLING_PERIOD_LABELS.monthly}</option>
+        <option value="quarterly">{BILLING_PERIOD_LABELS.quarterly}</option>
+        <option value="semiAnnual">{BILLING_PERIOD_LABELS.semiAnnual}</option>
+        <option value="annual">{BILLING_PERIOD_LABELS.annual}</option>
+        <option value="oneTime">{BILLING_PERIOD_LABELS.oneTime}</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for="qcDevice">使用设备</label>
+      <select id="qcDevice" class="select-input">
+        <option value="all">全部设备</option>
+        <option value="Windows">Windows</option>
+        <option value="macOS">macOS</option>
+        <option value="iOS">iOS / iPadOS</option>
+        <option value="Android">Android</option>
+        <option value="Linux">Linux</option>
+        <option value="Router">软路由 / OpenWrt</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for="qcClient">客户端类型</label>
+      <select id="qcClient" class="select-input">
+        <option value="all">全部客户端</option>
+        <option value="Clash Verge Rev">Clash Verge Rev / Mihomo</option>
+        <option value="Shadowrocket">Shadowrocket（小火箭）</option>
+        <option value="sing-box">sing-box</option>
+        <option value="SSR">SSR 协议兼容</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="field-label" for="qcRoute">线路资料筛选</label>
+      <select id="qcRoute" class="select-input">
+        <option value="all">不限线路</option>
+        <option value="dedicated">仅看明确标注专线资料</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="qc-results" id="qcResultsArea">
+    {
+      publishedBrands.length === 0 ? (
+        <div class="empty-db-panel">
+          <div class="empty-head">
+            <span class="badge badge-gold">数据库待录入</span>
+            <span class="tabular" style="font-size:0.8rem;color:var(--ink-muted);">已核验记录：0 条</span>
+          </div>
+          <h3>当前品牌数据库尚未录入正式在售品牌</h3>
+          <p>
+            本筛选器严格绑定 <code>src/data/brands/</code> 真实数据库字段：<strong>没有核验资料的品牌绝不会凭空进入筛选结果</strong>，也不会用年付折算价冒充月付价。待正式品牌名单与公开套餐数据录入后，上方 6 项条件将即时过滤匹配结果。
+          </p>
+          <div class="empty-actions">
+            <a href="/brands/template-preview/" class="btn btn-primary btn-sm">查看品牌档案标准模板</a>
+            <a href="/guides/beginner-buying-checklist/" class="btn btn-secondary btn-sm">先阅读付款前 10 项核对清单</a>
+            <a href="/review-methodology/" class="btn btn-ghost btn-sm">查看收录与核验标准</a>
+          </div>
+        </div>
+      ) : null
+    }
+  </div>
+</div>
+
+<script id="qcBrandData" type="application/json" set:html={JSON.stringify(filterPayload)} />
+
+<script>
+  interface FilterBrand {
+    id: string;
+    name: string;
+    slug: string;
+    lowestMonthly: number | null;
+    maxMonthlyTraffic: number | null;
+    billingPeriods: string[];
+    devices: string[];
+    clients: string[];
+    routeType: string;
+    isDedicated: boolean;
+    trafficLabel: string;
+    multiplier: string;
+    verificationLabel: string;
+    lastVerified: string;
+    hasOutbound: boolean;
+    outboundUrl: string;
+    isPromo: boolean;
+  }
+
+  const dataEl = document.getElementById('qcBrandData');
+  const resultsEl = document.getElementById('qcResultsArea');
+  const countEl = document.getElementById('qcResultCount');
+  const resetBtn = document.getElementById('qcResetBtn');
+
+  const budgetSel = document.getElementById('qcBudget') as HTMLSelectElement | null;
+  const trafficSel = document.getElementById('qcTraffic') as HTMLSelectElement | null;
+  const periodSel = document.getElementById('qcPeriod') as HTMLSelectElement | null;
+  const deviceSel = document.getElementById('qcDevice') as HTMLSelectElement | null;
+  const clientSel = document.getElementById('qcClient') as HTMLSelectElement | null;
+  const routeSel = document.getElementById('qcRoute') as HTMLSelectElement | null;
+
+  const brands: FilterBrand[] = dataEl ? JSON.parse(dataEl.textContent || '[]') : [];
+
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function runFilter() {
+    if (!resultsEl || !countEl) return;
+    if (brands.length === 0) {
+      countEl.textContent = '当前已收录可筛选品牌：0 家（等待录入正式名单）';
+      return;
+    }
+
+    const budget = budgetSel?.value || 'all';
+    const traffic = trafficSel?.value || 'all';
+    const period = periodSel?.value || 'all';
+    const device = deviceSel?.value || 'all';
+    const client = clientSel?.value || 'all';
+    const route = routeSel?.value || 'all';
+
+    const matched = brands.filter((b) => {
+      if (budget !== 'all') {
+        if (b.lowestMonthly === null || b.lowestMonthly > Number(budget)) return false;
+      }
+      if (traffic !== 'all') {
+        if (b.maxMonthlyTraffic === null || b.maxMonthlyTraffic < Number(traffic)) return false;
+      }
+      if (period !== 'all' && !b.billingPeriods.includes(period)) return false;
+      if (device !== 'all' && !b.devices.includes(device)) return false;
+      if (client !== 'all' && !b.clients.some((c) => c.toLowerCase().includes(client.toLowerCase()))) {
+        return false;
+      }
+      if (route === 'dedicated' && !b.isDedicated) return false;
+      return true;
+    });
+
+    countEl.textContent = `筛选命中：${matched.length} / ${brands.length} 家品牌`;
+
+    if (matched.length === 0) {
+      resultsEl.innerHTML = `
+        <div class="empty-db-panel">
+          <h3>没有符合当前全部筛选条件的已核验品牌</h3>
+          <p>请放宽预算、月流量或线路条件，或点击右上角“重置条件”查看全部已收录品牌。</p>
+        </div>
+      `;
+      return;
+    }
+
+    resultsEl.innerHTML = `<div class="grid-3">${matched
+      .map(
+        (b) => `
+      <article class="card card-interactive">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.55rem;">
+          <h3 style="margin:0;">${escapeHtml(b.name)}</h3>
+          <span class="badge badge-pine">${escapeHtml(b.verificationLabel)}</span>
+        </div>
+        <div style="font-size:0.85rem;color:var(--ink-secondary);display:grid;gap:0.3rem;margin-bottom:0.9rem;">
+          <div>最低明确月付：<strong class="tabular">${b.lowestMonthly !== null ? `¥${b.lowestMonthly}/月` : '暂无明确月付 / 待核实'}</strong></div>
+          <div>流量资料：${escapeHtml(b.trafficLabel || '待核实')}（倍率：${escapeHtml(b.multiplier || '待核实')}）</div>
+          <div>线路资料：${escapeHtml(b.routeType || '待核实')}</div>
+          <div style="font-size:0.78rem;color:var(--ink-muted);">核验更新：${escapeHtml(b.lastVerified)}</div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+          <a href="/brands/${encodeURIComponent(b.slug)}/" class="btn btn-primary btn-sm">查看品牌档案与评测</a>
+          ${
+            b.hasOutbound
+              ? `<a href="${escapeHtml(b.outboundUrl)}" target="_blank" rel="noopener noreferrer nofollow${b.isPromo ? ' sponsored' : ''}" class="btn btn-secondary btn-sm">${b.isPromo ? '推广入口' : '官方网站'}</a>`
+              : ''
+          }
+        </div>
+      </article>`
+      )
+      .join('')}</div>`;
+  }
+
+  [budgetSel, trafficSel, periodSel, deviceSel, clientSel, routeSel].forEach((sel) => {
+    sel?.addEventListener('change', runFilter);
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    [budgetSel, trafficSel, periodSel, deviceSel, clientSel, routeSel].forEach((sel) => {
+      if (sel) sel.value = 'all';
+    });
+    runFilter();
+  });
+
+  if (brands.length > 0) {
+    runFilter();
+  }
+</script>
+
+<style>
+  .qc-shell {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 1.4rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .qc-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .qc-count {
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+    margin-left: 0.6rem;
+  }
+  .qc-filters {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    margin-bottom: 1.35rem;
+  }
+  @media (min-width: 640px) {
+    .qc-filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 980px) {
+    .qc-filters {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .empty-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+  .empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+</style>

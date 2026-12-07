@@ -1,0 +1,159 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import AirportDirectory from '@components/AirportDirectory.astro';
+import BrandReviewSection from '@components/BrandReviewSection.astro';
+import PaymentChecklist from '@components/PaymentChecklist.astro';
+import RiskDisclosure from '@components/RiskDisclosure.astro';
+import { getBrandsByRankingCategory } from '@data/brands';
+import type { RankingCategory } from '@data/brands/schema';
+
+interface CategoryConfig {
+  slug: RankingCategory;
+  title: string;
+  h1: string;
+  description: string;
+  intentSummary: string;
+  criteria: string[];
+  riskWarning: string;
+  relatedGuide: { label: string; href: string };
+}
+
+export function getStaticPaths() {
+  const CATEGORY_MAP: Record<RankingCategory, CategoryConfig> = {
+    stable: {
+      slug: 'stable',
+      title: '稳定机场推荐与核验筛选榜单',
+      h1: '稳定机场推荐：多线冗余、晚高峰抗拥堵与长期运维核验',
+      description: '面向远程办公、开发者与高频外网用户的稳定机场筛选专题，聚焦线路架构、入口冗余与运维公告透明度。',
+      intentSummary:
+        '“稳定”并非单次测速跑出高带宽，而是指在晚高峰 20:00–23:00、特殊网络波动期及跨运营商环境下，丢包率低、延迟抖动小且节点失联后能快速恢复。',
+      criteria: [
+        '是否具备多地区入口冗余（例如多地 BGP 中转或专线接入），避免单点故障全线不可用。',
+        '是否支持现代抗干扰协议（VLESS REALITY / Trojan / Shadowsocks 2022），减少协议特征误伤。',
+        '是否维护清晰的公告与工单维护记录，并在节点变更时支持自动订阅同步。',
+      ],
+      riskWarning: '任何机场都无法承诺“100% 永不波动”，重度办公用户建议准备一条一次性流量包作为冗余备用。',
+      relatedGuide: { label: '阅读《靠谱机场怎么选：稳定机场核验与避坑指南》', href: '/guides/reliable-airport-guide/' },
+    },
+    cheap: {
+      slug: 'cheap',
+      title: '便宜机场推荐与低价套餐风险核查',
+      h1: '便宜机场推荐：明确月付低价档位与低价超售风险提示',
+      description: '聚焦明确月付低预算档位的机场筛选专题，严格排除年付折算月均价干扰，并拆解低价套餐的倍率与限速风险。',
+      intentSummary:
+        '预算有限时最需要警惕“看似便宜、实则高倍率扣流量”或“强制年付锁死资金”的套路。本榜单仅纳入具备明确月付核验路径的品牌。',
+      criteria: [
+        '必须核对明确月付价格，严禁把年付 120 元写成“10 元/月”混入筛选。',
+        '明确核查流量倍率：若常用节点为 2x–3x 倍率，需按折后实际可用流量重新评估单价。',
+        '核查同时在线设备数与速率上限，确认满足个人日常浏览需求。',
+      ],
+      riskWarning: '极低价格（如 3–5 元包月且宣称全专线不限流量）违背基础带宽成本，通常伴随着严重超售或高跑路概率。',
+      relatedGuide: { label: '阅读《机场套餐价格与流量倍率深度解析》', href: '/guides/traffic-multiplier-and-billing-guide/' },
+    },
+    value: {
+      slug: 'value',
+      title: '性价比机场推荐：单GB真实成本与线路透明度平衡',
+      h1: '性价比机场推荐：计入流量倍率后的单 GB 成本与稳定性平衡',
+      description: '综合考察明确月付价格、实际可用流量（扣减倍率后）、协议支持与线路架构的性价比机场专题。',
+      intentSummary: '真正的“性价比”不是绝对价格最低，而是“每一元人民币换取的晚高峰可用流量与省心程度”最高。',
+      criteria: [
+        '按 实际单 GB 成本 = 月付价格 ÷ (标称流量 ÷ 常用节点倍率) 进行横向评估。',
+        '优先考察 1x 倍率常规中转/优化线路充足、无需频繁手动切换节点的品牌。',
+        '考察多端通用订阅兼容性，避免因为客户端不兼容产生额外付费软件开销。',
+      ],
+      riskWarning: '不要为了追求极低单 GB 成本而一次性购买超出自身需求数倍的大流量年付套餐，未用完的月流量不会结转。',
+      relatedGuide: { label: '阅读《新手机场购买指南与付款前 10 项检查清单》', href: '/guides/beginner-buying-checklist/' },
+    },
+    monthly: {
+      slug: 'monthly',
+      title: '月付机场推荐：短周期试错与降低沉没成本',
+      h1: '月付机场推荐：支持明确按月付费、降低首次选购风险',
+      description: '专门筛选支持月付结算的机场品牌，帮助新手在真实本地宽带环境下用最低沉没成本完成验证。',
+      intentSummary: '不同地区的电信、联通、移动宽带对同一家机场的路由体验差异巨大。月付是最可靠的“真实环境试错机制”。',
+      criteria: [
+        '优先选择开放标准月付套餐、无强制季付/年付门槛的品牌。',
+        '核对月付账单周期与流量重置规则，确认无隐藏自动扣费。',
+        '在月付体验满意后再按需升级更高流量或更长周期档位。',
+      ],
+      riskWarning: '首次尝试时月付比年付多出的几元差价本质上是你的风险保险费。',
+      relatedGuide: { label: '前往《全量套餐价格静态对比中心》', href: '/plans/' },
+    },
+    dedicated: {
+      slug: 'dedicated',
+      title: '专线机场推荐：IEPL/IPLC 线路核验与适用场景',
+      h1: '专线机场推荐：IEPL / IPLC 跨境专线资料公开与适用分析',
+      description: '整理关注专线（IEPL/IPLC）方向的机场品牌目录，科普专线与公网中转的成本差异及核验方法。',
+      intentSummary:
+        'IEPL（国际以太网专线）与 IPLC（国际私用出租线路）在跨境段绕开拥堵的公网国际出口，适合对晚高峰低延迟、视频会议、高频 AI 交互有明确要求的用户。',
+      criteria: [
+        '明确区分商家标注为专线的具体节点与普通中转节点，并核查专线节点的流量倍率。',
+        '优先核验是否具备多入口灾备（如广港、沪日、京港等不同方向），降低单一线路检修影响。',
+        '价格带需符合正常专线带宽成本区间，剔除明显违背成本常识的虚假“全专线”宣传。',
+      ],
+      riskWarning: '“专线”二字在行业营销中被严重滥用，请务必结合晚高峰丢包与延迟波动实测核验。',
+      relatedGuide: { label: '阅读《IEPL、IPLC、CN2 GIA 与 BGP 中转线路百科》', href: '/knowledge/airport-route-types-explained/' },
+    },
+  };
+
+  return (Object.keys(CATEGORY_MAP) as RankingCategory[]).map((category) => ({
+    params: { category },
+    props: { config: CATEGORY_MAP[category] },
+  }));
+}
+
+interface Props {
+  config: CategoryConfig;
+}
+
+const { config } = Astro.props;
+const brands = getBrandsByRankingCategory(config.slug);
+
+const tocItems = [
+  { depth: 2, slug: 'criteria', text: '本维度筛选标准' },
+  { depth: 2, slug: 'airport-directory', text: `匹配机场汇总表（${brands.length} 家）` },
+  { depth: 2, slug: 'brand-reviews', text: '品牌连续介绍与套餐表' },
+  { depth: 2, slug: 'payment-checklist', text: '付款前核对' },
+  { depth: 2, slug: 'disclosure-section', text: '推广披露与风险说明' },
+];
+---
+
+<ArticleLayout
+  title={config.h1}
+  subtitle={config.intentSummary}
+  description={config.description}
+  category="机场排行榜子专题"
+  tags={[config.title, '透明核验', '月付试错']}
+  pubDate="2026-12-06"
+  breadcrumbs={[
+    { label: '首页', href: '/' },
+    { label: '机场排行榜', href: '/ranking/' },
+    { label: config.title },
+  ]}
+  headings={tocItems}
+>
+  <div class="pill-row">
+    <a href="/ranking/" class="pill-chip">综合榜</a>
+    <a href="/ranking/stable/" class="pill-chip">稳定机场</a>
+    <a href="/ranking/cheap/" class="pill-chip">便宜机场</a>
+    <a href="/ranking/value/" class="pill-chip">性价比机场</a>
+    <a href="/ranking/monthly/" class="pill-chip">月付机场</a>
+    <a href="/ranking/dedicated/" class="pill-chip">专线机场</a>
+  </div>
+
+  <div class="vp-notice vp-notice-warning">
+    <div class="vp-notice-title">本专题风险提示</div>
+    <p style="margin:0;">{config.riskWarning} <a href={config.relatedGuide.href}>{config.relatedGuide.label} →</a></p>
+  </div>
+
+  <section id="criteria">
+    <h2>本维度核心筛选标准</h2>
+    <ol>
+      {config.criteria.map((c) => <li>{c}</li>)}
+    </ol>
+  </section>
+
+  <AirportDirectory brands={brands} title={`本专题收录机场汇总表（${brands.length} 家）`} />
+  <BrandReviewSection brands={brands} title={`本专题品牌连续评测与套餐表（${brands.length} 家）`} />
+  <PaymentChecklist />
+  <RiskDisclosure />
+</ArticleLayout>

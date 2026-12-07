@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+
+const allKnowledge = await getCollection('knowledge');
+const clientArticles = allKnowledge.filter((e) => e.data.pillar === 'clients');
+const networkArticles = allKnowledge.filter((e) => e.data.pillar === 'network');
+const troubleArticles = allKnowledge.filter((e) => e.data.pillar === 'troubleshooting');
+
+const tocItems = [
+  { depth: 2, slug: 'clients', text: `第三方客户端教程（${clientArticles.length} 篇）` },
+  { depth: 2, slug: 'network', text: `协议与线路百科（${networkArticles.length} 篇）` },
+  { depth: 2, slug: 'troubleshooting', text: `连接与故障排查（${troubleArticles.length} 篇）` },
+];
+---
+
+<ArticleLayout
+  title="机场知识库：客户端教程、协议线路百科与故障排查"
+  subtitle="覆盖 Clash Verge Rev、Mihomo、Shadowrocket、sing-box、SSR 订阅、五大主流代理协议、IEPL/IPLC 线路与系统排错。"
+  description="系统化的中文代理网络知识库：涵盖客户端教程、网络协议与跨境线路百科及故障排查指南。"
+  category="知识库中心"
+  tags={['Clash Verge Rev', 'Shadowrocket', 'VLESS REALITY', 'IEPL']}
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '知识库' }]}
+  headings={tocItems}
+>
+  <section id="clients">
+    <h2 class="no-top-rule">一、第三方客户端与订阅教程（{clientArticles.length} 篇）</h2>
+    <ul>
+      {clientArticles.map((art) => (
+        <li>
+          <strong><a href={`/knowledge/${art.id}/`}>{art.data.title}</a></strong>
+          <div style="font-size:13.5px;color:var(--vp-c-text-2);">{art.data.description}</div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="network">
+    <h2>二、网络协议与跨境线路百科（{networkArticles.length} 篇）</h2>
+    <ul>
+      {networkArticles.map((art) => (
+        <li>
+          <strong><a href={`/knowledge/${art.id}/`}>{art.data.title}</a></strong>
+          <div style="font-size:13.5px;color:var(--vp-c-text-2);">{art.data.description}</div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="troubleshooting">
+    <h2>三、连接异常与网络故障排查（{troubleArticles.length} 篇）</h2>
+    <ul>
+      {troubleArticles.map((art) => (
+        <li>
+          <strong><a href={`/knowledge/${art.id}/`}>{art.data.title}</a></strong>
+          <div style="font-size:13.5px;color:var(--vp-c-text-2);">{art.data.description}</div>
+        </li>
+      ))}
+    </ul>
+  </section>
+</ArticleLayout>

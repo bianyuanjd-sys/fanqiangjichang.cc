@@ -1,0 +1,112 @@
+---
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import BrandPromotionList from '@components/BrandPromotionList.astro';
+import AirportComparisonTable from '@components/AirportComparisonTable.astro';
+import ReviewMethodology from '@components/ReviewMethodology.astro';
+import BrandReviewSection from '@components/BrandReviewSection.astro';
+import PaymentChecklist from '@components/PaymentChecklist.astro';
+import RiskDisclosure from '@components/RiskDisclosure.astro';
+import FAQSection from '@components/FAQSection.astro';
+import { getPublishedBrandsSortedByDisplay } from '@data/brands';
+import { getHotFaqs } from '@data/faq';
+
+const brands = getPublishedBrandsSortedByDisplay();
+const hotFaqs = getHotFaqs(5);
+
+const tocItems = [
+  { depth: 2, slug: 'brand-promotion-list', text: '2026年12月机场推荐目录（12 家）' },
+  { depth: 2, slug: 'airport-comparison', text: '机场快速对比表' },
+  { depth: 2, slug: 'route-and-isp', text: '线路类型与不同宽带环境差异' },
+  { depth: 2, slug: 'traffic-multiplier', text: '流量配额、倍率与适用人群建议' },
+  { depth: 2, slug: 'review-methodology', text: '机场筛选标准（7 项）' },
+  { depth: 2, slug: 'brand-reviews', text: '12 家机场连续深度评测' },
+  ...brands.map((b) => ({ depth: 3, slug: `brand-${b.slug}`, text: `${b.displayOrder}. ${b.name}` })),
+  { depth: 2, slug: 'payment-checklist', text: '付款前核对清单' },
+  { depth: 2, slug: 'disclosure-section', text: '推广披露与风险说明' },
+  { depth: 2, slug: 'faq-section', text: '机场推荐常见问题' },
+];
+---
+
+<ArticleLayout
+  title="2026年12月机场推荐：12家机场品牌目录、快速对比表与深度评测"
+  subtitle="采用数据评测室长文结构，依次呈现12家机场品牌目录（边缘节点首位）、8列快速对比表、线路与宽带差异解析、连续深度评测及独立静态套餐表。"
+  description="2026年12月机场推荐专题：涵盖12家机场品牌对比表、IPLC/IEPL专线与普通中转区别、流量倍率说明、独立套餐价格表与商业披露。"
+  category="2026年12月机场推荐"
+  tags={['机场推荐', '机场品牌推荐', '2026年12月机场推荐', '高性价比机场']}
+  pubDate="2026-12-06"
+  updatedDate="2026-12-07"
+  readingTime="14 分钟"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '机场推荐' }]}
+  headings={tocItems}
+>
+  <blockquote>
+    <p>
+      <strong>核心结论（Answer-First）：</strong>
+      2026年12月选择机场服务时，优先关注三点：<strong>明确月付或透明年付标价、1x 低倍率透明计费、以及晚高峰低丢包的 IPLC/IEPL 专线或三网 BGP 中转架构</strong>。本页按全站统一顺序展示 12 家已核实品牌（全站首位推荐：<strong>边缘节点</strong>），商业展示顺序与客观条款核验明确区分。
+    </p>
+  </blockquote>
+
+  <BrandPromotionList variant="top" title="2026年12月机场推荐目录（全站统一顺序）" />
+  <AirportComparisonTable title="2026年12月机场快速对比表" />
+
+  <section id="route-and-isp">
+    <h2>机场线路类型与不同网络环境差异</h2>
+    <p>
+      同一家机场在不同宽带运营商下的体验差异显著，理解底层线路架构有助于避开晚高峰（20:00–23:00）卡顿：
+    </p>
+    <div class="vp-table-wrap">
+      <table class="vp-table">
+        <thead>
+          <tr>
+            <th>线路类型</th>
+            <th>跨境路径特点</th>
+            <th>晚高峰表现</th>
+            <th>典型适用场景</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>IPLC / IEPL 专线</strong></td>
+            <td>跨境段绕开拥堵公网国际出口，走内网私有专线</td>
+            <td>延迟低、抖动小、抗拥堵能力强</td>
+            <td>远程办公、开发者、高频 AI、4K 流媒体（如 <a href="/brands/bianyuanjiedian/">边缘节点</a>、<a href="/brands/jilianyun/">极连云</a>、<a href="/brands/guangnianti/">光年梯</a>）</td>
+          </tr>
+          <tr>
+            <td><strong>国内三网 BGP 中转</strong></td>
+            <td>本地宽带先接入多线 BGP 入口，再转发至海外落地</td>
+            <td>三网均衡，性价比高</td>
+            <td>日常办公、多端浏览与预算 15–35 元月付用户（如 <a href="/brands/kuaili/">快狸</a>）</td>
+          </tr>
+          <tr>
+            <td><strong>普通公网直连</strong></td>
+            <td>直接跨公网国际出口连接海外机房</td>
+            <td>晚高峰易高丢包、速率波动大</td>
+            <td>仅限白天轻度浏览或低预算临时备用</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>电信 / 联通 / 移动宽带差异：</strong>电信晚高峰 163 出口易拥堵，优先选三网 BGP 入口或 IPLC/IEPL 专线；移动宽带国际出口跨网表现波动大，同样建议避免纯直连。</li>
+      <li><strong>协议适配差异：</strong>部分地区晚高峰会对高占用 UDP 流量限速（QoS），若遇 Hysteria2 降速可切换至 Trojan / VLESS / Shadowsocks 等 TCP 协议节点。详情阅读 <a href="/knowledge/airport-route-types-explained/">《IEPL/IPLC/CN2 GIA 线路百科》</a>。</li>
+    </ul>
+  </section>
+
+  <section id="traffic-multiplier">
+    <h2>流量配额、倍率规则与适用人群建议</h2>
+    <p>
+      评估套餐性价比必须计入流量倍率（实际可用流量 = 标称流量 ÷ 常用节点倍率）。例如 1x 倍率 120GB 套餐的实际可用流量高于 2x 倍率 200GB 套餐。
+    </p>
+    <ul>
+      <li><strong>轻度查资料 / 备用线路（&lt; 25GB/月）：</strong>优先对比不按月清零的一次性流量包（如边缘节点 ¥168/200GB 不限时流量套餐），或低门槛月付档位。</li>
+      <li><strong>日常办公 / AI / 1080P–4K 影音（100–250GB/月）：</strong>优先选择 1x 透明倍率专线月付或季付档位，兼顾单 GB 成本与晚高峰稳定。</li>
+      <li><strong>多端共享与大流量需求（500GB–1TB/月）：</strong>重点核对不限设备数条款与大流量档位折后单价，详见 <a href="/plans/">《全量套餐价格静态对比》</a> 与 <a href="/guides/traffic-multiplier-and-billing-guide/">《流量倍率深度解析》</a>。</li>
+    </ul>
+  </section>
+
+  <ReviewMethodology title="机场筛选标准（7 项核心核验维度）" />
+  <BrandReviewSection />
+  <PaymentChecklist />
+  <RiskDisclosure />
+  <FAQSection title="机场推荐常见问题" items={hotFaqs} moreHref="/faq/" />
+</ArticleLayout>

@@ -1,0 +1,38 @@
+---
+const checks = [
+  { item: '价格是否与订单一致', detail: '确认结算页为明确月付/所选周期实付价，留意汇率与支付网关手续费，不被年付折算月均价误导。' },
+  { item: '流量与倍率是否清楚', detail: '核对常用香港/日本/新加坡/美国节点的流量倍率（如 1x 或 2x），计算实际可用 GB 数。' },
+  { item: '退款条件是否明确', detail: '确认是否支持短时试用或退款；若明确“虚拟商品售出不退”，首次购买请严控金额仅买月付。' },
+  { item: '设备限制是否明确', detail: '查看同时在线设备数/IP 限制条款，确保手机与电脑同时使用不会触发风控断流。' },
+  { item: '订阅格式是否兼容', detail: '核实后台是否提供 Clash/Mihomo、Shadowrocket 或 sing-box 通用订阅，避免被迫安装闭源客户端。' },
+  { item: '官方客服渠道是否有效', detail: '确认用户中心工单系统或公告发布页正常可访问，保存防失联地址后再付款。' },
+];
+---
+
+<section id="payment-checklist">
+  <h2>付款前核对（6 项必查清单）</h2>
+  <p style="font-size:14.5px;color:var(--vp-c-text-2);">
+    在任何机场商店页点击支付前，建议花 1 分钟逐条核对下表，可规避绝大多数新手常见纠纷与沉没成本：
+  </p>
+
+  <div class="vp-table-wrap">
+    <table class="vp-table">
+      <thead>
+        <tr>
+          <th style="width:60px;">序号</th>
+          <th style="width:200px;">核对项</th>
+          <th>核查要点与风险说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        {checks.map((c, idx) => (
+          <tr>
+            <td class="tabular"><strong>0{idx + 1}</strong></td>
+            <td><strong>{c.item}</strong></td>
+            <td>{c.detail}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
