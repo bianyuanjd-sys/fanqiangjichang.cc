@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+import ArticleLayout from '@layouts/ArticleLayout.astro';
+import { getPublishedBrandsSortedByDisplay } from '@data/brands';
+
+const brands = getPublishedBrandsSortedByDisplay();
+const guides = await getCollection('guides');
+const knowledge = await getCollection('knowledge');
+---
+
+<ArticleLayout
+  title="网站地图（全站页面索引）"
+  subtitle="墙外机场（fanqiangjichang.cc）全部公开栏目、12 家机场品牌评测页、深度指南与知识库直达索引。"
+  description="墙外机场（fanqiangjichang.cc）HTML 网站地图，提供全站所有核心栏目、品牌档案与教程页面的完整导航链接。"
+  category="全站索引"
+  breadcrumbs={[{ label: '首页', href: '/' }, { label: '网站地图' }]}
+>
+  <p>
+    搜索引擎请抓取标准 XML 地图：<a href="/sitemap.xml"><code>https://fanqiangjichang.cc/sitemap.xml</code></a> ·
+    爬虫规则：<a href="/robots.txt"><code>/robots.txt</code></a>
+  </p>
+
+  <h2>一、核心频道与排行榜</h2>
+  <ul>
+    <li><a href="/">首页（2026年12月机场推荐与排行榜）</a></li>
+    <li><a href="/recommend/">机场推荐专题</a></li>
+    <li><a href="/ranking/">2026年12月机场综合排行榜</a></li>
+    <li><a href="/ranking/stable/">稳定机场推荐</a></li>
+    <li><a href="/ranking/cheap/">便宜机场推荐</a></li>
+    <li><a href="/ranking/value/">高性价比机场</a></li>
+    <li><a href="/ranking/monthly/">月付机场推荐</a></li>
+    <li><a href="/ranking/dedicated/">IPLC / IEPL 专线机场</a></li>
+    <li><a href="/plans/">机场套餐与价格静态对比</a></li>
+    <li><a href="/brands/">12 家机场品牌评测目录</a></li>
+    <li><a href="/faq/">常见问题（80 条 FAQ）</a></li>
+    <li><a href="/search/">全站搜索（Pagefind）</a></li>
+  </ul>
+
+  <h2>二、12 家机场品牌独立评测（全站统一顺序）</h2>
+  <ol>
+    {brands.map((b) => (
+      <li>
+        <a href={`/brands/${b.slug}/`}>{b.name}（{b.englishName}）评测与套餐价格</a>
+      </li>
+    ))}
+  </ol>
+
+  <h2>三、机场选购专题（{guides.length} 篇）</h2>
+  <ul>
+    {guides.map((g) => (
+      <li><a href={`/guides/${g.id}/`}>{g.data.title}</a></li>
+    ))}
+  </ul>
+
+  <h2>四、客户端教程与网络知识库（{knowledge.length} 篇）</h2>
+  <ul>
+    {knowledge.map((k) => (
+      <li><a href={`/knowledge/${k.id}/`}>{k.data.title}</a></li>
+    ))}
+  </ul>
+
+  <h2>五、关于我们与合规页面</h2>
+  <ul>
+    <li><a href="/about/">关于我们</a></li>
+    <li><a href="/editorial-policy/">编辑原则</a></li>
+    <li><a href="/review-methodology/">评测方法</a></li>
+    <li><a href="/disclosure/">商业推广披露</a></li>
+    <li><a href="/privacy/">隐私政策</a></li>
+    <li><a href="/terms/">使用条款</a></li>
+    <li><a href="/disclaimer/">免责声明</a></li>
+    <li><a href="/contact/">联系我们</a></li>
+  </ul>
+</ArticleLayout>

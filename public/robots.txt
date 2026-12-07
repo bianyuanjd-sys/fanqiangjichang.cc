@@ -5,4 +5,3 @@ Disallow: /404
 Disallow: /404.html
 
 Sitemap: https://fanqiangjichang.cc/sitemap.xml
-Sitemap: https://fanqiangjichang.cc/sitemap-index.xml
