@@ -9,6 +9,7 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
+      xslURL: '/sitemap.xsl',
       filter: (page) =>
         !page.includes('/brands/template-preview/') &&
         !page.endsWith('/404/') &&
