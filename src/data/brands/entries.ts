@@ -583,9 +583,9 @@ export const officialBrands: BrandRecord[] = [
     englishName: 'Kosing Cloud',
     slug: 'kexinyun',
     logo: '/images/brands/kexinyun.webp',
-    officialWebsite: 'https://shadow_vps.kosingaff.com/#/register?code=UvY3PsfK',
-    registrationUrl: 'https://shadow_vps.kosingaff.com/#/register?code=UvY3PsfK',
-    promotionUrl: 'https://shadow_vps.kosingaff.com/#/register?code=UvY3PsfK',
+    officialWebsite: 'https://shadow_vps.kosingaff.com/#/register?code=R2ekQaIx',
+    registrationUrl: 'https://shadow_vps.kosingaff.com/#/register?code=R2ekQaIx',
+    promotionUrl: 'https://shadow_vps.kosingaff.com/#/register?code=R2ekQaIx',
     promotionStatus: 'affiliate',
     displayOrder: 6,
     description:
@@ -651,7 +651,7 @@ export const officialBrands: BrandRecord[] = [
     reviewConclusion: '可信云以 VLESS/Trojan 协议、无日志隐私导向与 ¥15 起步 IEPL 专线形成清晰定位，适合注重隐私与低门槛体验专线的用户。',
     rankingCategories: ['stable', 'monthly', 'cheap', 'dedicated'],
     dataSources: [
-      { label: '可信云官方注册入口与公开套餐核验', url: 'https://shadow_vps.kosingaff.com/#/register?code=UvY3PsfK', checkedAt: '2026-12-06' },
+      { label: '可信云官方注册入口与公开套餐核验', url: 'https://shadow_vps.kosingaff.com/#/register?code=R2ekQaIx', checkedAt: '2026-12-06' },
       { label: '第三方公开评测档案交叉核验（gaosuvpn.org / jichangssr.vip）', checkedAt: '2026-12-06' },
     ],
     verificationStatus: 'verified',
